@@ -321,7 +321,7 @@ it("selects and previews a photo on the initial form, then saves before uploadin
   });
   const file = png();
   await prepareInitialPhoto(file);
-  const preview = await screen.findByAltText("Selected photo preview");
+  const preview = await screen.findByAltText("Selected for upload");
   const previewURL = preview.getAttribute("src");
   expect(calls.mock.calls.some(([, options]) => options.method === "POST")).toBe(false);
   const button = screen.getByRole("button", { name: "Submit Trace" });
@@ -341,9 +341,9 @@ it("can remove a selected initial photo and save without uploading it", async ()
     url === "/api/traces" || url === detail ? response(trace({ trace_media: [] })) : undefined,
   );
   await prepareInitialPhoto();
-  await screen.findByAltText("Selected photo preview");
+  await screen.findByAltText("Selected for upload");
   fireEvent.click(screen.getByRole("button", { name: "Remove selected photo" }));
-  expect(screen.queryByAltText("Selected photo preview")).toBeNull();
+  expect(screen.queryByAltText("Selected for upload")).toBeNull();
   fireEvent.click(screen.getByRole("button", { name: "Save draft" }));
   await screen.findByRole("link", { name: "Edit draft" });
   expect(calls.mock.calls.some(([url]) => url === upload)).toBe(false);
@@ -353,7 +353,7 @@ it("rejects an unsupported photo on the initial form before any write", async ()
   const calls = setup(() => undefined);
   await prepareInitialPhoto(new File(["svg"], "bad.svg", { type: "image/svg+xml" }));
   expect((await screen.findByRole("alert")).textContent).toMatch(/JPEG, PNG or WebP/);
-  expect(screen.queryByAltText("Selected photo preview")).toBeNull();
+  expect(screen.queryByAltText("Selected for upload")).toBeNull();
   expect(calls.mock.calls.some(([, options]) => options.method === "POST")).toBe(false);
 });
 
@@ -362,7 +362,7 @@ it("does not upload the initial photo if draft creation fails", async () => {
   await prepareInitialPhoto();
   fireEvent.click(screen.getByRole("button", { name: "Save draft" }));
   await screen.findByRole("alert");
-  expect(screen.getByAltText("Selected photo preview")).toBeTruthy();
+  expect(screen.getByAltText("Selected for upload")).toBeTruthy();
   expect(calls.mock.calls.some(([url]) => url === upload)).toBe(false);
 });
 
@@ -530,7 +530,7 @@ it("retains a category-only draft and selected photo after a definite upload fai
   expect(screen.getByRole("link", { name: "Open saved draft" }).getAttribute("href")).toContain(saved.id);
   expect(screen.queryByRole("button", { name: "Submit for review" })).toBeNull();
   expect(screen.queryByRole("button", { name: "Save draft" })).toBeNull();
-  expect(await screen.findByAltText("Selected photo preview")).toBeTruthy();
+  expect(await screen.findByAltText("Selected for upload")).toBeTruthy();
   const retry = screen.getByRole("button", { name: "Retry photo upload" });
   fireEvent.click(retry);
   fireEvent.click(retry);
@@ -614,7 +614,7 @@ it.each(["network", "invalid", "server"])(
     reloadWorks = true;
     fireEvent.click(screen.getByRole("button", { name: "Reload saved attachments" }));
     await screen.findByAltText("Trace photo 1");
-    expect(screen.queryByAltText("Selected photo preview")).toBeNull();
+    expect(screen.queryByAltText("Selected for upload")).toBeNull();
     expect(calls.mock.calls.filter(([url]) => url === upload)).toHaveLength(1);
     expect(calls.mock.calls.some(([url]) => url === submit)).toBe(false);
   },

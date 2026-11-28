@@ -11,7 +11,7 @@ it("revokes each replaced or unmounted preview without invalidating the current 
       <SelectedPhoto file={first} />
     </StrictMode>,
   );
-  const firstURL = screen.getByRole("img", { name: "Selected photo preview" }).getAttribute("src");
+  const firstURL = screen.getByRole("img", { name: "Selected for upload" }).getAttribute("src");
   expect(URL.createObjectURL).toHaveBeenCalledWith(first);
   expect(URL.revokeObjectURL).not.toHaveBeenCalledWith(firstURL);
   view.rerender(
@@ -19,7 +19,7 @@ it("revokes each replaced or unmounted preview without invalidating the current 
       <SelectedPhoto file={second} />
     </StrictMode>,
   );
-  const secondURL = screen.getByRole("img", { name: "Selected photo preview" }).getAttribute("src");
+  const secondURL = screen.getByRole("img", { name: "Selected for upload" }).getAttribute("src");
   expect(secondURL).not.toBe(firstURL);
   expect(URL.createObjectURL).toHaveBeenCalledWith(second);
   expect(URL.revokeObjectURL).toHaveBeenCalledWith(firstURL);

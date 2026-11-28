@@ -75,6 +75,7 @@ export default function PublicNavbar() {
     return () => window.removeEventListener("resize", measure);
   }, [active]);
   return (
+    // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- Escape closes the open menu from anywhere in the bar; the controls inside are buttons and links
     <nav
       className={`tt-nav${scrolled ? " is-scrolled" : ""}`}
       aria-label="Main navigation"

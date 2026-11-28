@@ -228,7 +228,12 @@ export default function AdminProfile() {
                   </div>
 
                   <label className="toggle">
-                    <input type="checkbox" checked={darkMode} onChange={() => setDarkMode(!darkMode)} />
+                    <input
+                      type="checkbox"
+                      aria-label="Dark mode"
+                      checked={darkMode}
+                      onChange={() => setDarkMode(!darkMode)}
+                    />
                     <span></span>
                   </label>
                 </div>

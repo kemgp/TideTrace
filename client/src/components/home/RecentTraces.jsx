@@ -6,7 +6,7 @@ import { useCompactPointer, useInView } from "./motion.js";
 function Tile({ tile }) {
   return (
     <figure className="tt-trace">
-      <img src={tile.url} alt={`${tile.title} photo`} loading="lazy" decoding="async" referrerPolicy="no-referrer" />
+      <img src={tile.url} alt={tile.title} loading="lazy" decoding="async" referrerPolicy="no-referrer" />
       <figcaption>
         <b>{tile.title}</b>
         <span>{[tile.category, tile.place].filter(Boolean).join(" · ")}</span>

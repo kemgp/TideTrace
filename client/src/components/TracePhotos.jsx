@@ -24,6 +24,7 @@ function PhotoViewer({ photos, index, onIndex, onClose }) {
   // Escape asks to close; React unmounts the viewer. Do not listen for the native close event: in
   // development StrictMode closes and reopens the dialog once, and that event would dismiss it.
   return (
+    // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- the arrow keys move between photos inside the open viewer
     <dialog
       ref={dialog}
       className="photo-viewer"
@@ -47,6 +48,7 @@ function PhotoViewer({ photos, index, onIndex, onClose }) {
         if (event.target === dialog.current) onClose();
       }}
     >
+      {/* eslint-disable-next-line jsx-a11y/no-autofocus -- focus moves into the viewer the person just opened */}
       <button type="button" className="btn outline sm photo-viewer__close" autoFocus onClick={onClose}>
         Close
       </button>
@@ -152,6 +154,7 @@ function SavedPhoto({ media, index, hero = false, active = true, alt, onUrl, onE
         </div>
       ) : url ? (
         video ? (
+          // eslint-disable-next-line jsx-a11y/media-has-caption -- members upload their own clips, so there are no captions to attach
           <video
             src={url}
             controls

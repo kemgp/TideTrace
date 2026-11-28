@@ -50,7 +50,7 @@ it("defers archive thumbnails without blocking Trace navigation", async () => {
   expect(readData).not.toHaveBeenCalled();
   expect(screen.getByRole("link").getAttribute("href")).toBe("/user/traces/trace");
   fireEvent.click(screen.getByRole("button", { name: "Load photo" }));
-  await screen.findByAltText("Coast photo");
+  await screen.findByAltText("Coast");
   expect(readData).toHaveBeenCalledTimes(1);
 });
 
@@ -189,7 +189,7 @@ it.each(["Save draft", "Submit Trace"])(
     fireEvent.change(screen.getByLabelText("Choose a photo"), {
       target: { files: [new File(["x".repeat(100)], "coast.jpg", { type: "image/jpeg" })] },
     });
-    await screen.findByAltText("Selected photo preview");
+    await screen.findByAltText("Selected for upload");
     expect(writeData).not.toHaveBeenCalled();
     const processed = URL.createObjectURL.mock.calls.at(-1)[0];
     expect(processed.name).toBe("coast.webp");
@@ -217,7 +217,7 @@ it.each(["picker", "drop"])(
     if (source === "drop")
       fireEvent.drop(screen.getByText("Drag and drop your photo here").parentElement, { dataTransfer: { files } });
     else fireEvent.change(screen.getByLabelText("Choose a photo"), { target: { files } });
-    await screen.findByAltText("Selected photo preview");
+    await screen.findByAltText("Selected for upload");
     expect(URL.createObjectURL.mock.calls.at(-1)[0].name).toBe("coast.webp");
   },
 );

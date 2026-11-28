@@ -7,22 +7,6 @@ import jsxA11y from "eslint-plugin-jsx-a11y";
 
 const source = "**/*.{js,jsx,mjs,cjs}";
 
-// Accessibility rules the existing code does not meet yet (28 Nov 2026). They warn until a follow-up pull request
-// fixes them, then go back to errors. Every other jsx-a11y rule is an error now, so nothing new slips in.
-const a11yToFix = [
-  "anchor-is-valid",
-  "click-events-have-key-events",
-  "img-redundant-alt",
-  "interactive-supports-focus",
-  "label-has-associated-control",
-  "media-has-caption",
-  "no-autofocus",
-  "no-noninteractive-element-interactions",
-  "no-noninteractive-tabindex",
-  "no-redundant-roles",
-  "no-static-element-interactions",
-];
-
 export default [
   { ignores: ["**/node_modules/**", "**/dist/**", "coverage/**", "client/public/**", ".parked-dashboard-polish/**"] },
   js.configs.recommended,
@@ -44,7 +28,8 @@ export default [
       ],
     },
   },
-  // The React app: browser globals, the two classic hook rules, and accessibility checks.
+  // The React app: browser globals, the two classic hook rules, and accessibility checks (all errors).
+  // A deliberate exception is marked in place with `eslint-disable-next-line <rule> -- <reason>`.
   {
     files: ["client/src/**/*.{js,jsx}"],
     ...jsxA11y.flatConfigs.recommended,
@@ -52,7 +37,6 @@ export default [
     plugins: { ...jsxA11y.flatConfigs.recommended.plugins, "react-hooks": reactHooks },
     rules: {
       ...jsxA11y.flatConfigs.recommended.rules,
-      ...Object.fromEntries(a11yToFix.map((rule) => [`jsx-a11y/${rule}`, "warn"])),
       // `role` on our own components (for example <RequireRole role="user">) is a prop, not an ARIA role.
       "jsx-a11y/aria-role": ["error", { ignoreNonDOM: true }],
       "react-hooks/rules-of-hooks": "error",

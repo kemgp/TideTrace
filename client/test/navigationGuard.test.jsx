@@ -126,7 +126,7 @@ async function fillTrace() {
 async function choosePhoto() {
   const file = png();
   fireEvent.change(await screen.findByLabelText(/^Choose a photo/), { target: { files: [file] } });
-  await screen.findByRole("img", { name: "Selected photo preview" });
+  await screen.findByRole("img", { name: "Selected for upload" });
   return file;
 }
 const confirmation = () => screen.findByRole("alertdialog", { name: "Unsaved changes" });
@@ -164,7 +164,7 @@ it("contains dialog focus, uses Escape to keep editing, and preserves text, file
   open();
   await fillTrace();
   await choosePhoto();
-  const previewURL = screen.getByRole("img", { name: "Selected photo preview" }).getAttribute("src");
+  const previewURL = screen.getByRole("img", { name: "Selected for upload" }).getAttribute("src");
   const user = userEvent.setup();
   const link = screen.getByRole("link", { name: "Tides", exact: true });
   await user.click(link);
@@ -184,7 +184,7 @@ it("contains dialog focus, uses Escape to keep editing, and preserves text, file
   expect(screen.queryByRole("alertdialog")).toBeNull();
   expect(document.activeElement).toBe(link);
   expect(screen.getByLabelText("Title").value).toBe("Coast visit");
-  expect(screen.getByRole("img", { name: "Selected photo preview" }).getAttribute("src")).toBe(previewURL);
+  expect(screen.getByRole("img", { name: "Selected for upload" }).getAttribute("src")).toBe(previewURL);
   expect(URL.revokeObjectURL).not.toHaveBeenCalledWith(previewURL);
   expect(unloadPrevented()).toBe(true);
 });
@@ -283,7 +283,7 @@ it("protects photo recovery after details save, preserves the file on cancellati
   expect(unloadPrevented()).toBe(true);
   fireEvent.click(screen.getByRole("link", { name: "Open saved draft" }));
   await keepEditing();
-  expect(screen.getByRole("img", { name: "Selected photo preview" })).toBeTruthy();
+  expect(screen.getByRole("img", { name: "Selected for upload" })).toBeTruthy();
   fireEvent.click(screen.getByRole("button", { name: "Retry photo upload" }));
   await screen.findByText(/Your details and photo are saved/);
   expect(unloadPrevented()).toBe(false);
@@ -317,7 +317,7 @@ it.each([true, false])(
     fireEvent.click(screen.getByRole("button", { name: "Reload saved attachments" }));
     await screen.findByText(/Saved attachments reloaded/);
     expect(unloadPrevented()).toBe(false);
-    expect(screen.queryByRole("img", { name: "Selected photo preview" })).toBeNull();
+    expect(screen.queryByRole("img", { name: "Selected for upload" })).toBeNull();
     expect(calls.mock.calls.filter(([url]) => url === upload)).toHaveLength(1);
     expect(calls.mock.calls.filter(([url]) => url === "/api/traces")).toHaveLength(1);
   },
@@ -339,7 +339,7 @@ it("protects the uploaded object path even after the local file is cleared, then
   await act(async () => fireEvent.click(screen.getByRole("button", { name: "Save draft" })));
   fireEvent.click(await screen.findByRole("button", { name: "Reload saved attachments" }));
   await screen.findByText(/Saved attachments reloaded/);
-  expect(screen.queryByRole("img", { name: "Selected photo preview" })).toBeNull();
+  expect(screen.queryByRole("img", { name: "Selected for upload" })).toBeNull();
   expect(unloadPrevented()).toBe(true);
   fireEvent.click(screen.getByRole("link", { name: "Open saved draft" }));
   await keepEditing();
@@ -359,7 +359,7 @@ it("guards a saved draft's selected photo while preserving existing attachments 
   fireEvent.click(screen.getByRole("link", { name: "Edit draft" }));
   await keepEditing();
   expect(screen.getByRole("img", { name: "Trace photo 1" })).toBeTruthy();
-  expect(screen.getByRole("img", { name: "Selected photo preview" })).toBeTruthy();
+  expect(screen.getByRole("img", { name: "Selected for upload" })).toBeTruthy();
   fireEvent.click(screen.getByRole("button", { name: "Clear selected photo" }));
   expect(unloadPrevented()).toBe(false);
   fireEvent.click(screen.getByRole("link", { name: "Edit draft" }));
@@ -393,7 +393,7 @@ it("protects a photo while data-saver compression is pending and resumes prepari
   await keepEditing();
   expect(screen.getByRole("button", { name: "Browse files" }).disabled).toBe(true);
   await act(async () => decode());
-  await screen.findByRole("img", { name: "Selected photo preview" });
+  await screen.findByRole("img", { name: "Selected for upload" });
   expect(screen.getByText("coast.webp", { selector: ".trace-photo-upload__name" })).toBeTruthy();
   expect(unloadPrevented()).toBe(true);
   expect(calls.mock.calls.some(([, options]) => options.method === "POST")).toBe(false);

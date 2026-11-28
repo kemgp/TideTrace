@@ -27,6 +27,7 @@ function ToastItem({ toast, dismiss, pause, resume }) {
     if (!event.currentTarget.contains(event.relatedTarget)) resume(toast.id);
   };
   return (
+    // eslint-disable-next-line jsx-a11y/no-static-element-interactions -- pauses the timer while hovered or focused and closes on Escape; the toast's actions are buttons
     <div
       className={`toast-item toast-${toast.type}`}
       onMouseEnter={() => pause(toast.id)}

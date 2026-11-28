@@ -127,6 +127,7 @@ function ReportForm({ type, targetId, controlledOpen, onOpenChange }) {
               id={inputId}
               maxLength={2000}
               value={reason}
+              // eslint-disable-next-line jsx-a11y/no-autofocus -- focus moves into the report dialog the person just opened
               autoFocus
               disabled={busy || blocked}
               onChange={(event) => setReason(event.target.value)}

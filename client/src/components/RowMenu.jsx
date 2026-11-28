@@ -62,7 +62,15 @@ export default function RowMenu({ label, items }) {
         </svg>
       </button>
       {open && (
-        <div ref={list} id={menuId} className="row-menu__list" role="menu" aria-label={label} onKeyDown={onKeyDown}>
+        <div
+          ref={list}
+          id={menuId}
+          className="row-menu__list"
+          role="menu"
+          aria-label={label}
+          tabIndex={-1}
+          onKeyDown={onKeyDown}
+        >
           {items.map((item) => (
             <button
               key={item.label}

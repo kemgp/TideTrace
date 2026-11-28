@@ -37,7 +37,7 @@ it("shows photos removed during a revision to staff, as files rather than links"
   expect(await screen.findByRole("heading", { name: "Removed during revision" })).toBeTruthy();
   expect(screen.getByText("Removed 20 Nov 2026. Kept until 30 days after the final decision.")).toBeTruthy();
   expect(screen.getByText("Removed 20 Nov 2026. Kept until 21 Dec 2026.")).toBeTruthy();
-  const image = await screen.findByAltText("Removed photo 1");
+  const image = await screen.findByAltText("Removed attachment 1");
   expect(image.getAttribute("src")).toMatch(/^blob:/);
   expect(readData).toHaveBeenCalledWith(
     `moderation/traces/${traceId}/removed-photos/40000000-0000-4000-8000-000000000009/file?size=thumb`,

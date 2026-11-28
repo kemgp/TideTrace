@@ -45,13 +45,7 @@ export default function NeedsAttention({ revisions = 0, drafts = 0 }) {
     );
   if (!items.length) return null;
   return (
-    <section
-      id="needs-attention"
-      className="dash-attention"
-      tabIndex={-1}
-      aria-labelledby="needs-attention-title"
-      role="region"
-    >
+    <section id="needs-attention" className="dash-attention" tabIndex={-1} aria-labelledby="needs-attention-title">
       <div className="dash-head">
         <h2 className="sec-t" id="needs-attention-title">
           Needs your attention

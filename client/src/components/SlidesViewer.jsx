@@ -94,6 +94,7 @@ export default function SlidesViewer({ tideId, pages, onProgress }) {
       </div>
     );
   return (
+    // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions, jsx-a11y/no-noninteractive-tabindex -- the slides region takes focus so the arrow keys turn pages
     <section className="slides" aria-label="Lesson slides" tabIndex={0} onKeyDown={onKeyDown}>
       <div className="slides-stage" ref={stage}>
         {!pdf && (
