@@ -13,7 +13,10 @@ export function energyNotice(row) {
   }
   if (row?.type === "energy_reversal") {
     const reversed = /reversed (\d+) Tide Energy/.exec(text);
-    return { message: reversed ? `An admin reversed ${reversed[1]} Tide Energy.` : "An admin reversed some Tide Energy.", type: "info" };
+    return {
+      message: reversed ? `An admin reversed ${reversed[1]} Tide Energy.` : "An admin reversed some Tide Energy.",
+      type: "info",
+    };
   }
   return null;
 }
@@ -26,7 +29,10 @@ export default function useEnergyNotices() {
   const seen = useRef({ owner: null, ids: new Set() });
   useEffect(() => {
     if (notificationsLoading || notificationsOffset !== 0 || !profile?.id) return;
-    if (seen.current.owner !== profile.id) { seen.current = { owner: profile.id, ids: new Set(notifications.map((row) => row.id)) }; return; }
+    if (seen.current.owner !== profile.id) {
+      seen.current = { owner: profile.id, ids: new Set(notifications.map((row) => row.id)) };
+      return;
+    }
     let changed = false;
     notifications.forEach((row) => {
       if (seen.current.ids.has(row.id)) return;

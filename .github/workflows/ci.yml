@@ -29,6 +29,11 @@ jobs:
           cache: npm
       - name: Install packages
         run: npm ci
+      # Formatting and lint run first: they take seconds and catch most problems before the tests start.
+      - name: Format check
+        run: npm run format:check
+      - name: Lint
+        run: npm run lint
       - name: Server tests
         run: npm test --workspace=server
       - name: Client tests

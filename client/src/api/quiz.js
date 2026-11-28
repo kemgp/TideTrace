@@ -16,7 +16,12 @@ export function fromServer(quiz) {
   return questions;
 }
 
-const clean = (q) => ({ prompt: q.prompt.trim(), options: q.options.map((o) => o.trim()), correct: q.correct, explanation: q.explanation.trim() });
+const clean = (q) => ({
+  prompt: q.prompt.trim(),
+  options: q.options.map((o) => o.trim()),
+  correct: q.correct,
+  explanation: q.explanation.trim(),
+});
 const isBlank = (q) => !q.prompt && q.options.every((o) => !o) && q.correct === null && !q.explanation;
 
 // What gets saved: trimmed text, without empty questions at the end.
@@ -40,7 +45,8 @@ export function questionProblems(question) {
 }
 
 export const readyCount = (questions) => questions.filter((q) => questionProblems(q).length === 0).length;
-export const isComplete = (questions) => questions.length === QUESTION_COUNT && readyCount(questions) === QUESTION_COUNT;
+export const isComplete = (questions) =>
+  questions.length === QUESTION_COUNT && readyCount(questions) === QUESTION_COUNT;
 
 // Grade a preview locally. Nothing is sent anywhere.
 export function gradePreview(questions, answers) {

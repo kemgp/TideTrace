@@ -33,7 +33,9 @@ export default function CommentSection({ comments, onAdd }) {
           onKeyDown={(e) => e.key === "Enter" && send()}
           placeholder="Add a comment…"
         />
-        <button className="btn blue sm" onClick={send}>Send</button>
+        <button className="btn blue sm" onClick={send}>
+          Send
+        </button>
       </div>
     </div>
   );

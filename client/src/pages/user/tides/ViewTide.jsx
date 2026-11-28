@@ -39,10 +39,20 @@ export default function ViewTide() {
 
   // Saved reading position for chaptered lessons: carry on where the member stopped, and keep saving as they move.
   const { writeData } = useApp();
-  const stoppedRecord = useRemoteData(chaptered ? `tide-progress?tide_ids=${encodeURIComponent(id)}` : null, { collection: true });
-  const finishedRecord = useRemoteData(chaptered ? `tide-completions?tide_ids=${encodeURIComponent(id)}` : null, { collection: true });
-  const ready = chaptered && lesson?.id === id && Boolean(stoppedRecord.data) && Boolean(finishedRecord.data) && !stoppedRecord.error && !finishedRecord.error;
-  const finished = (finishedRecord.data?.length > 0) || completedId === id;
+  const stoppedRecord = useRemoteData(chaptered ? `tide-progress?tide_ids=${encodeURIComponent(id)}` : null, {
+    collection: true,
+  });
+  const finishedRecord = useRemoteData(chaptered ? `tide-completions?tide_ids=${encodeURIComponent(id)}` : null, {
+    collection: true,
+  });
+  const ready =
+    chaptered &&
+    lesson?.id === id &&
+    Boolean(stoppedRecord.data) &&
+    Boolean(finishedRecord.data) &&
+    !stoppedRecord.error &&
+    !finishedRecord.error;
+  const finished = finishedRecord.data?.length > 0 || completedId === id;
   const stoppedAt = Number(stoppedRecord.data?.[0]?.part) || 0;
   const hasPart = params.has("part");
   const [resumedFrom, setResumedFrom] = useState(0);
@@ -66,25 +76,87 @@ export default function ViewTide() {
       try {
         await writeData(`tides/${encodeURIComponent(id)}/progress`, { method: "PUT", body: { part, total: chapters } });
         sent.current = { id, part };
-      } catch { /* Saving a reading position is a convenience, so a failure stays quiet. */ }
+      } catch {
+        /* Saving a reading position is a convenience, so a failure stays quiet. */
+      }
     }, 400);
     return () => clearTimeout(timer);
   }, [ready, finished, part, id, chapters]);
-  if (!lesson || !published) return <div className="wrap user-lesson" style={{ maxWidth: 800 }}>
-    <Link className="btn ghost sm" to="/user/tides" style={{ marginBottom: 16 }}>← Back to Tides</Link>
-    <RemoteState {...result} />
-    {lesson && <p role="alert">This lesson is not available.</p>}
-  </div>;
-  return <>
-    <PageHeader className="page-hero--lesson" as="h2" back={<Link className="page-hero__back" to="/user/tides">← Back to Tides</Link>} eyebrow={`${lesson.category?.name || "Tides"} · Lesson${chaptered ? ` · ${chapters} chapters` : ""}`} title={lesson.title || "Untitled lesson"} subtitle={(typeof lesson.summary === "string" && lesson.summary.trim()) || undefined} />
-    <div className={`page-body user-lesson${chaptered ? " is-chaptered" : ""}`}>
-      <ReadingProgress targetRef={card} value={progress} />
-      <div ref={card}><Card>{lesson.slides_path
-        ? <><SlidesViewer key={lesson.id} tideId={lesson.id} pages={lesson.slides_pages} onProgress={setSlideProgress} /><details className="lesson-text-version" open><summary>Text version</summary><TideLesson hideTitle title={lesson.title} body={lesson.body} images={images} /></details></>
-        : <>{resumedFrom > 0 && part === resumedFrom && <p className="chapter-resume" role="status">Continuing from chapter {resumedFrom}. <button type="button" className="btn ghost sm" onClick={() => { setResumedFrom(0); onPart(1); }}>Start from the beginning</button></p>}<TideLesson hideTitle title={lesson.title} body={lesson.body} images={images} paged={chaptered} part={part} onPart={onPart} /></>}
-        {lastChapter && <TideCompletion tideId={lesson.id} onCompleted={() => setCompletedId(lesson.id)} />}</Card></div>
-      {energyEnabled() && completedId === lesson.id && <TideQuiz tideId={lesson.id} title={lesson.title} />}
-      <LessonNav key={lesson.id} tideId={lesson.id} completed={completedId === lesson.id} />
-    </div>
-  </>;
+  if (!lesson || !published)
+    return (
+      <div className="wrap user-lesson" style={{ maxWidth: 800 }}>
+        <Link className="btn ghost sm" to="/user/tides" style={{ marginBottom: 16 }}>
+          ← Back to Tides
+        </Link>
+        <RemoteState {...result} />
+        {lesson && <p role="alert">This lesson is not available.</p>}
+      </div>
+    );
+  return (
+    <>
+      <PageHeader
+        className="page-hero--lesson"
+        as="h2"
+        back={
+          <Link className="page-hero__back" to="/user/tides">
+            ← Back to Tides
+          </Link>
+        }
+        eyebrow={`${lesson.category?.name || "Tides"} · Lesson${chaptered ? ` · ${chapters} chapters` : ""}`}
+        title={lesson.title || "Untitled lesson"}
+        subtitle={(typeof lesson.summary === "string" && lesson.summary.trim()) || undefined}
+      />
+      <div className={`page-body user-lesson${chaptered ? " is-chaptered" : ""}`}>
+        <ReadingProgress targetRef={card} value={progress} />
+        <div ref={card}>
+          <Card>
+            {lesson.slides_path ? (
+              <>
+                <SlidesViewer
+                  key={lesson.id}
+                  tideId={lesson.id}
+                  pages={lesson.slides_pages}
+                  onProgress={setSlideProgress}
+                />
+                <details className="lesson-text-version" open>
+                  <summary>Text version</summary>
+                  <TideLesson hideTitle title={lesson.title} body={lesson.body} images={images} />
+                </details>
+              </>
+            ) : (
+              <>
+                {resumedFrom > 0 && part === resumedFrom && (
+                  <p className="chapter-resume" role="status">
+                    Continuing from chapter {resumedFrom}.{" "}
+                    <button
+                      type="button"
+                      className="btn ghost sm"
+                      onClick={() => {
+                        setResumedFrom(0);
+                        onPart(1);
+                      }}
+                    >
+                      Start from the beginning
+                    </button>
+                  </p>
+                )}
+                <TideLesson
+                  hideTitle
+                  title={lesson.title}
+                  body={lesson.body}
+                  images={images}
+                  paged={chaptered}
+                  part={part}
+                  onPart={onPart}
+                />
+              </>
+            )}
+            {lastChapter && <TideCompletion tideId={lesson.id} onCompleted={() => setCompletedId(lesson.id)} />}
+          </Card>
+        </div>
+        {energyEnabled() && completedId === lesson.id && <TideQuiz tideId={lesson.id} title={lesson.title} />}
+        <LessonNav key={lesson.id} tideId={lesson.id} completed={completedId === lesson.id} />
+      </div>
+    </>
+  );
 }

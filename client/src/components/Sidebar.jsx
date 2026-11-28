@@ -15,7 +15,7 @@ export default function Sidebar({ items, active, onSelect }) {
           className={`ri ${active === item.key ? "on" : ""} ${item.done ? "done" : ""}`}
           onClick={() => onSelect(item.key)}
         >
-          <span className="n">{item.done ? "✓" : item.number ?? i + 1}</span>
+          <span className="n">{item.done ? "✓" : (item.number ?? i + 1)}</span>
           <span>
             {item.label}
             {item.hint && <small>{item.hint}</small>}

@@ -9,7 +9,8 @@ export function attentionLine(summary) {
   const parts = [];
   if (revisions) parts.push(plural(revisions, "revision request", "revision requests"));
   if (drafts) parts.push(plural(drafts, "draft", "drafts"));
-  if (parts.length) return `${parts.join(" and ")} ${parts.length === 1 && revisions + drafts === 1 ? "needs" : "need"} your attention.`;
+  if (parts.length)
+    return `${parts.join(" and ")} ${parts.length === 1 && revisions + drafts === 1 ? "needs" : "need"} your attention.`;
   return summary.traces ? "You're all caught up." : "Share your first trace.";
 }
 
@@ -62,9 +63,14 @@ export function continueLesson(lessons, completions, progress) {
   for (const record of progress || []) if (!byLesson.has(record.tide_id)) byLesson.set(record.tide_id, record);
   const started = open
     .map((lesson, order) => ({ lesson, record: byLesson.get(lesson.id), order }))
-    .filter((item) => item.record && Number.isFinite(item.record.part) && Number.isFinite(item.record.total) && item.record.total > 0)
+    .filter(
+      (item) =>
+        item.record && Number.isFinite(item.record.part) && Number.isFinite(item.record.total) && item.record.total > 0,
+    )
     // Newest activity first; records without a date keep the order the API returned them in.
-    .sort((a, b) => (Date.parse(b.record.updated_at) || 0) - (Date.parse(a.record.updated_at) || 0) || a.order - b.order);
+    .sort(
+      (a, b) => (Date.parse(b.record.updated_at) || 0) - (Date.parse(a.record.updated_at) || 0) || a.order - b.order,
+    );
   if (started.length) return { lesson: started[0].lesson, progress: started[0].record };
   return open.length ? { lesson: open[0], progress: null } : null;
 }

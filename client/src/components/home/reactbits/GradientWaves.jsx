@@ -1,10 +1,10 @@
-'use client';
+"use client";
 
-import { useEffect, useMemo, useRef } from 'react';
-import './GradientWaves.css';
+import { useEffect, useMemo, useRef } from "react";
+import "./GradientWaves.css";
 
-const ROOT = 'gradient-waves-container';
-const CANVAS = 'gradient-waves-canvas';
+const ROOT = "gradient-waves-container";
+const CANVAS = "gradient-waves-canvas";
 
 const MAX_SWELLS = 4;
 const SWELL_SECONDS = 3.2;
@@ -173,19 +173,19 @@ void main() {
 
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 
-const easeInOut = t => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
+const easeInOut = (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
 
 let probe = null;
 
 const parseColor = (value, fallback) => {
-  if (value === 'transparent') return null;
-  if (typeof document === 'undefined') return fallback;
-  if (!probe) probe = document.createElement('canvas').getContext('2d');
+  if (value === "transparent") return null;
+  if (typeof document === "undefined") return fallback;
+  if (!probe) probe = document.createElement("canvas").getContext("2d");
   if (!probe) return fallback;
-  probe.fillStyle = '#000000';
+  probe.fillStyle = "#000000";
   probe.fillStyle = value;
   const text = probe.fillStyle;
-  if (text.startsWith('#')) {
+  if (text.startsWith("#")) {
     const hex = parseInt(text.slice(1), 16);
     return [((hex >> 16) & 255) / 255, ((hex >> 8) & 255) / 255, (hex & 255) / 255];
   }
@@ -236,13 +236,13 @@ const groundAt = (point, aspect, s, look) => {
 };
 
 const prefersReduced = () =>
-  typeof window !== 'undefined' && (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false);
+  typeof window !== "undefined" && (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false);
 
 export default function GradientWaves({
-  horizonColor = '#5227FF',
-  waveColor = '#FF9FFC',
-  crestColor = '#FFFFFF',
-  backgroundColor = 'transparent',
+  horizonColor = "#5227FF",
+  waveColor = "#FF9FFC",
+  crestColor = "#FFFFFF",
+  backgroundColor = "transparent",
   lightMode = false,
   speed = 0.4,
   amplitude = 2.5,
@@ -260,7 +260,7 @@ export default function GradientWaves({
   brightness = 1,
   opacity = 1,
   grain = 0.2,
-  quality = 'medium',
+  quality = "medium",
   intro = true,
   mouseInteraction = true,
   parallaxStrength = 0.5,
@@ -268,8 +268,8 @@ export default function GradientWaves({
   swellOnClick = true,
   paused = false,
   dpr = 2,
-  className = '',
-  style
+  className = "",
+  style,
 }) {
   const containerRef = useRef(null);
   const horizon = useMemo(() => parseColor(horizonColor, [0.32, 0.15, 1]) ?? [0.32, 0.15, 1], [horizonColor]);
@@ -298,7 +298,7 @@ export default function GradientWaves({
     sheen: Math.max(0, sheen),
     brightness: Math.max(0, brightness),
     opacity: clamp(opacity, 0, 1),
-    grain: typeof grain === 'number' ? Math.max(0, grain) : grain ? 0.05 : 0,
+    grain: typeof grain === "number" ? Math.max(0, grain) : grain ? 0.05 : 0,
     steps: QUALITY[quality] ?? QUALITY.medium,
     intro,
     mouseInteraction,
@@ -306,7 +306,7 @@ export default function GradientWaves({
     mouseStrength: clamp(mouseStrength, 0, 1),
     swellOnClick,
     paused,
-    dpr: Math.max(0.5, dpr)
+    dpr: Math.max(0.5, dpr),
   };
   const settingsRef = useRef(settings);
   settingsRef.current = settings;
@@ -319,16 +319,16 @@ export default function GradientWaves({
   useEffect(() => {
     const container = containerRef.current;
     if (!container) return undefined;
-    const canvas = document.createElement('canvas');
+    const canvas = document.createElement("canvas");
     canvas.className = CANVAS;
     container.appendChild(canvas);
-    const gl = canvas.getContext('webgl2', {
+    const gl = canvas.getContext("webgl2", {
       alpha: true,
       antialias: false,
       depth: false,
       stencil: false,
       premultipliedAlpha: true,
-      powerPreference: 'high-performance'
+      powerPreference: "high-performance",
     });
     if (!gl) {
       canvas.remove();
@@ -343,7 +343,7 @@ export default function GradientWaves({
     }
     gl.attachShader(program, vertex);
     gl.attachShader(program, fragment);
-    gl.bindAttribLocation(program, 0, 'aPosition');
+    gl.bindAttribLocation(program, 0, "aPosition");
     gl.linkProgram(program);
     gl.deleteShader(vertex);
     gl.deleteShader(fragment);
@@ -353,39 +353,39 @@ export default function GradientWaves({
       return undefined;
     }
     const names = [
-      'uResolution',
-      'uTime',
-      'uClock',
-      'uAmplitude',
-      'uWaveScale',
-      'uWaveRatio',
-      'uSwell',
-      'uTurbulence',
-      'uHeight',
-      'uTilt',
-      'uZoom',
-      'uLook',
-      'uFogDepth',
-      'uBrightness',
-      'uOpacity',
-      'uGrain',
-      'uHorizon',
-      'uWave',
-      'uCrest',
-      'uBackground',
-      'uOpaque',
-      'uLight',
-      'uSun',
-      'uRelief',
-      'uSheen',
-      'uSteps',
-      'uStride',
-      'uIntro',
-      'uSwells',
-      'uSwellWidth'
+      "uResolution",
+      "uTime",
+      "uClock",
+      "uAmplitude",
+      "uWaveScale",
+      "uWaveRatio",
+      "uSwell",
+      "uTurbulence",
+      "uHeight",
+      "uTilt",
+      "uZoom",
+      "uLook",
+      "uFogDepth",
+      "uBrightness",
+      "uOpacity",
+      "uGrain",
+      "uHorizon",
+      "uWave",
+      "uCrest",
+      "uBackground",
+      "uOpaque",
+      "uLight",
+      "uSun",
+      "uRelief",
+      "uSheen",
+      "uSteps",
+      "uStride",
+      "uIntro",
+      "uSwells",
+      "uSwellWidth",
     ];
     const u = {};
-    names.forEach(name => {
+    names.forEach((name) => {
       u[name] = gl.getUniformLocation(program, name);
     });
     const vao = gl.createVertexArray();
@@ -415,7 +415,7 @@ export default function GradientWaves({
       steer: [0, 0],
       swells: [],
       quiet: 0,
-      seen: null
+      seen: null,
     };
 
     const fit = () => {
@@ -443,7 +443,7 @@ export default function GradientWaves({
       return clamp((state.clock - state.introAt) / INTRO_SECONDS, 0, 1);
     };
 
-    const render = reduced => {
+    const render = (reduced) => {
       const s = settingsRef.current;
       gl.viewport(0, 0, state.width, state.height);
       gl.uniform2f(u.uResolution, state.width, state.height);
@@ -476,7 +476,7 @@ export default function GradientWaves({
         u.uSun,
         Math.cos(altitude) * Math.cos(angle),
         Math.cos(altitude) * Math.sin(angle),
-        Math.sin(altitude)
+        Math.sin(altitude),
       );
       gl.uniform1f(u.uRelief, s.relief);
       gl.uniform1f(u.uSheen, s.sheen);
@@ -508,7 +508,7 @@ export default function GradientWaves({
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     };
 
-    const tick = now => {
+    const tick = (now) => {
       state.raf = 0;
       if (!state.visible || document.hidden) return;
       const s = settingsRef.current;
@@ -534,7 +534,7 @@ export default function GradientWaves({
       state.steer[0] += (steerX - state.steer[0]) * steerEase;
       state.steer[1] += (steerY - state.steer[1]) * steerEase;
       const turning = Math.abs(steerX - state.steer[0]) + Math.abs(steerY - state.steer[1]) > 0.0005;
-      state.swells = state.swells.filter(swell => state.clock - swell.at < SWELL_SECONDS);
+      state.swells = state.swells.filter((swell) => state.clock - swell.at < SWELL_SECONDS);
 
       const still = s.paused || reduced;
       const transient = moving || turning || state.swells.length > 0 || introProgress(s, reduced) < 1;
@@ -555,7 +555,7 @@ export default function GradientWaves({
     };
     wakeRef.current = wake;
 
-    const local = event => {
+    const local = (event) => {
       const rect = container.getBoundingClientRect();
       return {
         x: (event.clientX - rect.left) / Math.max(rect.width, 1),
@@ -564,11 +564,11 @@ export default function GradientWaves({
           event.clientX >= rect.left &&
           event.clientX <= rect.right &&
           event.clientY >= rect.top &&
-          event.clientY <= rect.bottom
+          event.clientY <= rect.bottom,
       };
     };
 
-    const onMove = event => {
+    const onMove = (event) => {
       const point = local(event);
       const was = state.inside;
       state.inside = point.inside;
@@ -581,7 +581,7 @@ export default function GradientWaves({
       wake();
     };
 
-    const onDown = event => {
+    const onDown = (event) => {
       const s = settingsRef.current;
       if (!s.swellOnClick || event.button !== 0 || prefersReduced()) return;
       if (
@@ -598,36 +598,36 @@ export default function GradientWaves({
       wake();
     };
 
-    const visibility = new IntersectionObserver(entries => {
-      state.visible = entries.some(entry => entry.isIntersecting);
+    const visibility = new IntersectionObserver((entries) => {
+      state.visible = entries.some((entry) => entry.isIntersecting);
       wake();
     });
     visibility.observe(container);
     const sizes = new ResizeObserver(measure);
     sizes.observe(container);
     measure();
-    document.addEventListener('visibilitychange', wake);
-    window.addEventListener('pointermove', onMove, { passive: true });
-    window.addEventListener('pointerdown', onDown);
-    document.documentElement.addEventListener('pointerleave', onLeave);
+    document.addEventListener("visibilitychange", wake);
+    window.addEventListener("pointermove", onMove, { passive: true });
+    window.addEventListener("pointerdown", onDown);
+    document.documentElement.addEventListener("pointerleave", onLeave);
     state.raf = requestAnimationFrame(tick);
 
     return () => {
       cancelAnimationFrame(state.raf);
       wakeRef.current = null;
-      document.removeEventListener('visibilitychange', wake);
+      document.removeEventListener("visibilitychange", wake);
       visibility.disconnect();
       sizes.disconnect();
-      window.removeEventListener('pointermove', onMove);
-      window.removeEventListener('pointerdown', onDown);
-      document.documentElement.removeEventListener('pointerleave', onLeave);
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerdown", onDown);
+      document.documentElement.removeEventListener("pointerleave", onLeave);
       gl.deleteProgram(program);
       gl.deleteBuffer(buffer);
       gl.deleteVertexArray(vao);
-      gl.getExtension('WEBGL_lose_context')?.loseContext();
+      gl.getExtension("WEBGL_lose_context")?.loseContext();
       canvas.remove();
     };
   }, []);
 
-  return <div ref={containerRef} className={[ROOT, className].filter(Boolean).join(' ')} style={style} />;
+  return <div ref={containerRef} className={[ROOT, className].filter(Boolean).join(" ")} style={style} />;
 }

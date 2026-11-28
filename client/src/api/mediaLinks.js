@@ -42,7 +42,8 @@ export async function loadMedia({ id, owner, read, signal, size, supplied }) {
   const saved = links.get(key);
   if (saved && saved.until > Date.now()) return { url: saved.url, revoke: null };
   links.delete(key);
-  if (isLink(supplied?.url) && remember(key, supplied.url, supplied.expires_in)) return { url: supplied.url, revoke: null };
+  if (isLink(supplied?.url) && remember(key, supplied.url, supplied.expires_in))
+    return { url: supplied.url, revoke: null };
   const data = await read(`media/${encodeURIComponent(id)}/url${query}`, { signal });
   if (isLink(data?.url)) {
     remember(key, data.url, data.expires_in);

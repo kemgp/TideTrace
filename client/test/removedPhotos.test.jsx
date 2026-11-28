@@ -7,11 +7,20 @@ import RemovedPhotos from "../src/components/RemovedPhotos.jsx";
 vi.mock("../src/context/AppContext.jsx", () => ({ useApp: vi.fn() }));
 
 const traceId = "20000000-0000-4000-8000-000000000001";
-const photo = (overrides = {}) => ({ id: "40000000-0000-4000-8000-000000000009", mime_type: "image/jpeg", removed_at: "2026-11-20T10:00:00Z", keep_until: null, ...overrides });
+const photo = (overrides = {}) => ({
+  id: "40000000-0000-4000-8000-000000000009",
+  mime_type: "image/jpeg",
+  removed_at: "2026-11-20T10:00:00Z",
+  keep_until: null,
+  ...overrides,
+});
 
 function setup(list) {
   const readData = vi.fn(async (path, options = {}) => {
-    if (path === `moderation/traces/${traceId}/removed-photos`) { if (list instanceof Error) throw list; return list; }
+    if (path === `moderation/traces/${traceId}/removed-photos`) {
+      if (list instanceof Error) throw list;
+      return list;
+    }
     if (options.as === "blob") return new Blob([new Uint8Array([1, 2, 3])], { type: "image/webp" });
     return null;
   });
@@ -20,14 +29,20 @@ function setup(list) {
 }
 
 it("shows photos removed during a revision to staff, as files rather than links", async () => {
-  const readData = setup([photo(), photo({ id: "40000000-0000-4000-8000-000000000010", keep_until: "2026-12-21T10:00:00Z" })]);
+  const readData = setup([
+    photo(),
+    photo({ id: "40000000-0000-4000-8000-000000000010", keep_until: "2026-12-21T10:00:00Z" }),
+  ]);
   const view = render(<RemovedPhotos traceId={traceId} />);
   expect(await screen.findByRole("heading", { name: "Removed during revision" })).toBeTruthy();
   expect(screen.getByText("Removed 20 Nov 2026. Kept until 30 days after the final decision.")).toBeTruthy();
   expect(screen.getByText("Removed 20 Nov 2026. Kept until 21 Dec 2026.")).toBeTruthy();
   const image = await screen.findByAltText("Removed photo 1");
   expect(image.getAttribute("src")).toMatch(/^blob:/);
-  expect(readData).toHaveBeenCalledWith(`moderation/traces/${traceId}/removed-photos/40000000-0000-4000-8000-000000000009/file?size=thumb`, expect.objectContaining({ as: "blob" }));
+  expect(readData).toHaveBeenCalledWith(
+    `moderation/traces/${traceId}/removed-photos/40000000-0000-4000-8000-000000000009/file?size=thumb`,
+    expect.objectContaining({ as: "blob" }),
+  );
   view.unmount();
   await waitFor(() => expect(URL.revokeObjectURL).toHaveBeenCalled());
 });

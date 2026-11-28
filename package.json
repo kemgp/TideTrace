@@ -2,7 +2,10 @@
   "name": "tidetrace",
   "version": "0.1.0",
   "private": true,
-  "workspaces": ["client", "server"],
+  "workspaces": [
+    "client",
+    "server"
+  ],
   "scripts": {
     "dev": "npm run dev --workspace=client --",
     "dev:server": "npm run dev --workspace=server --",
@@ -11,6 +14,17 @@
     "verify:reads": "npm run verify:reads --workspace=server",
     "verify:tides": "npm run verify:tides --workspace=server",
     "build": "npm run build --workspace=client --",
-    "preview": "npm run preview --workspace=client --"
+    "preview": "npm run preview --workspace=client --",
+    "lint": "eslint .",
+    "format": "prettier --write \"**/*.{js,jsx,mjs,cjs,css,json}\"",
+    "format:check": "prettier --check \"**/*.{js,jsx,mjs,cjs,css,json}\""
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.5",
+    "eslint": "^9.39.5",
+    "eslint-plugin-jsx-a11y": "^6.10.2",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.14.0",
+    "prettier": "^3.10.1"
   }
 }

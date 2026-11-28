@@ -6,29 +6,53 @@ import App from "../src/App.jsx";
 import { SESSION_KEY } from "../src/api/session.js";
 
 const response = (data) => ({ ok: true, status: 200, json: async () => ({ data }) });
-const make = (id, message, read = false) => ({ id, message, created_at: new Date(Date.now() - 3600000).toISOString(), read_at: read ? "2026-11-01T00:00:00Z" : null });
+const make = (id, message, read = false) => ({
+  id,
+  message,
+  created_at: new Date(Date.now() - 3600000).toISOString(),
+  read_at: read ? "2026-11-01T00:00:00Z" : null,
+});
 
-function setup({ rows = [make("n1", "Your Trace was approved."), make("n2", "A comment needs a reply.", true)], fail = false } = {}) {
+function setup({
+  rows = [make("n1", "Your Trace was approved."), make("n2", "A comment needs a reply.", true)],
+  fail = false,
+} = {}) {
   let list = rows;
-  sessionStorage.setItem(SESSION_KEY, JSON.stringify({ access_token: "access", refresh_token: "refresh", expires_at: Date.now() / 1000 + 3600 }));
+  sessionStorage.setItem(
+    SESSION_KEY,
+    JSON.stringify({ access_token: "access", refresh_token: "refresh", expires_at: Date.now() / 1000 + 3600 }),
+  );
   const calls = vi.fn(async (url, options = {}) => {
     if (url === "/api/auth/me") return response({ id: "me", role: "user", status: "active", display_name: "Member" });
-    if (url === "/api/notifications/unread-count") return response({ count: list.filter((row) => !row.read_at).length });
+    if (url === "/api/notifications/unread-count")
+      return response({ count: list.filter((row) => !row.read_at).length });
     if (url === "/api/notifications/read") {
       const { ids } = JSON.parse(options.body);
-      list = list.map((row) => ids === null || ids.includes(row.id) ? { ...row, read_at: "2026-11-03T00:00:00Z" } : row);
+      list = list.map((row) =>
+        ids === null || ids.includes(row.id) ? { ...row, read_at: "2026-11-03T00:00:00Z" } : row,
+      );
       return { ok: true, status: 204 };
     }
-    if (url.startsWith("/api/notifications?")) return fail ? { ok: false, status: 503, json: async () => ({ error: { message: "Unavailable." } }) } : response(list);
+    if (url.startsWith("/api/notifications?"))
+      return fail
+        ? { ok: false, status: 503, json: async () => ({ error: { message: "Unavailable." } }) }
+        : response(list);
     return response([]);
   });
   vi.stubGlobal("fetch", calls);
-  render(<MemoryRouter initialEntries={["/user/tides"]}><App /></MemoryRouter>);
+  render(
+    <MemoryRouter initialEntries={["/user/tides"]}>
+      <App />
+    </MemoryRouter>,
+  );
   return calls;
 }
-beforeEach(() => { sessionStorage.clear(); });
+beforeEach(() => {
+  sessionStorage.clear();
+});
 const bell = () => screen.findByRole("button", { name: /^Notifications/ });
-const listFetches = (calls) => calls.mock.calls.filter(([url]) => String(url).startsWith("/api/notifications?limit=10")).length;
+const listFetches = (calls) =>
+  calls.mock.calls.filter(([url]) => String(url).startsWith("/api/notifications?limit=10")).length;
 
 it("shows the unread count on the bell and loads the list only when it is opened", async () => {
   const calls = setup();
@@ -40,7 +64,9 @@ it("shows the unread count on the bell and loads the list only when it is opened
   expect(await within(panel).findByText("Your Trace was approved.")).toBeTruthy();
   expect(within(panel).getByText("A comment needs a reply.")).toBeTruthy();
   expect(button.getAttribute("aria-expanded")).toBe("true");
-  expect(within(panel).getByRole("link", { name: "See all notifications" }).getAttribute("href")).toBe("/user/notifications");
+  expect(within(panel).getByRole("link", { name: "See all notifications" }).getAttribute("href")).toBe(
+    "/user/notifications",
+  );
 });
 
 it("filters to unread notifications", async () => {
@@ -61,7 +87,9 @@ it("marks everything read from the panel and updates the badge", async () => {
   const panel = await screen.findByRole("region", { name: "Notifications panel" });
   fireEvent.click(await within(panel).findByRole("button", { name: "Mark all as read" }));
   await waitFor(() => expect(button.getAttribute("aria-label")).toBe("Notifications"));
-  expect(JSON.parse(calls.mock.calls.find(([url]) => url === "/api/notifications/read")[1].body)).toEqual({ ids: null });
+  expect(JSON.parse(calls.mock.calls.find(([url]) => url === "/api/notifications/read")[1].body)).toEqual({
+    ids: null,
+  });
   expect(within(panel).queryByRole("button", { name: "Mark all as read" })).toBeNull();
 });
 
@@ -71,7 +99,11 @@ it("opens the notifications page and marks a notification read when it is chosen
   fireEvent.click(await screen.findByRole("button", { name: /Your Trace was approved/ }));
   await screen.findByRole("heading", { name: "Stay updated" });
   expect(screen.queryByRole("region", { name: "Notifications panel" })).toBeNull();
-  await waitFor(() => expect(JSON.parse(calls.mock.calls.find(([url]) => url === "/api/notifications/read")[1].body)).toEqual({ ids: ["n1"] }));
+  await waitFor(() =>
+    expect(JSON.parse(calls.mock.calls.find(([url]) => url === "/api/notifications/read")[1].body)).toEqual({
+      ids: ["n1"],
+    }),
+  );
 });
 
 it("closes with Escape and returns focus to the bell, and closes on an outside click", async () => {

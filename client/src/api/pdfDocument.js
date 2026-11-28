@@ -14,9 +14,10 @@ async function pdfjs() {
 export async function openPdf(source) {
   const lib = await pdfjs();
   // Download the whole file once: signed links expire, so later range requests could fail.
-  const options = typeof source === "string"
-    ? { url: source, disableRange: true, disableStream: true }
-    : { data: new Uint8Array(await source.arrayBuffer()) };
+  const options =
+    typeof source === "string"
+      ? { url: source, disableRange: true, disableStream: true }
+      : { data: new Uint8Array(await source.arrayBuffer()) };
   const task = lib.getDocument(options);
   const doc = await task.promise;
   return {
@@ -33,7 +34,9 @@ export async function openPdf(source) {
       // Newer pdf.js versions take the canvas itself and create the drawing context.
       return page.render({ canvas, viewport });
     },
-    destroy() { task.destroy(); },
+    destroy() {
+      task.destroy();
+    },
   };
 }
 

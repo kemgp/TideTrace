@@ -4,10 +4,20 @@ import { render, screen, within, fireEvent } from "@testing-library/react";
 import { MemoryRouter } from "./router.jsx";
 import App from "../src/App.jsx";
 function open(path) {
-  vi.stubGlobal("fetch", vi.fn(async () => ({ ok: true, status: 200, json: async () => ({ data: {} }) })));
-  render(<MemoryRouter initialEntries={[path]}><App /></MemoryRouter>);
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async () => ({ ok: true, status: 200, json: async () => ({ data: {} }) })),
+  );
+  render(
+    <MemoryRouter initialEntries={[path]}>
+      <App />
+    </MemoryRouter>,
+  );
 }
-it.each([["/terms-of-service", "TideTrace Terms and Conditions"], ["/privacy-policy", "TideTrace Privacy Policy"]])("opens %s without signing in", async (path, title) => {
+it.each([
+  ["/terms-of-service", "TideTrace Terms and Conditions"],
+  ["/privacy-policy", "TideTrace Privacy Policy"],
+])("opens %s without signing in", async (path, title) => {
   open(path);
   expect(await screen.findByRole("heading", { level: 1, name: title })).toBeTruthy();
   expect(screen.getByText(/Draft for review/)).toBeTruthy();

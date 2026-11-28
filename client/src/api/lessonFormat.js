@@ -27,25 +27,62 @@ export function inlineParts(text) {
 // and { type: "image", id, alt }.
 // The lesson title is the page's h2, so "##" becomes h3 and "###" becomes h4.
 export function parseLesson(source) {
-  const lines = String(source ?? "").replace(/\r\n?/g, "\n").split("\n");
+  const lines = String(source ?? "")
+    .replace(/\r\n?/g, "\n")
+    .split("\n");
   const blocks = [];
   let paragraph = [];
   let list = null;
-  const flushParagraph = () => { if (paragraph.length) blocks.push({ type: "p", lines: paragraph }); paragraph = []; };
-  const flushList = () => { if (list) blocks.push(list); list = null; };
-  const startList = (type) => { if (list?.type !== type) { flushList(); list = { type, items: [] }; } };
+  const flushParagraph = () => {
+    if (paragraph.length) blocks.push({ type: "p", lines: paragraph });
+    paragraph = [];
+  };
+  const flushList = () => {
+    if (list) blocks.push(list);
+    list = null;
+  };
+  const startList = (type) => {
+    if (list?.type !== type) {
+      flushList();
+      list = { type, items: [] };
+    }
+  };
   lines.forEach((raw, index) => {
     const line = raw.trim();
-    if (!line) { flushParagraph(); flushList(); return; }
+    if (!line) {
+      flushParagraph();
+      flushList();
+      return;
+    }
     const image = IMAGE.exec(line);
-    if (image) { flushParagraph(); flushList(); blocks.push({ type: "image", id: image[2].toLowerCase(), alt: image[1].trim() }); return; }
+    if (image) {
+      flushParagraph();
+      flushList();
+      blocks.push({ type: "image", id: image[2].toLowerCase(), alt: image[1].trim() });
+      return;
+    }
     const heading = HEADING.exec(line);
-    if (heading) { flushParagraph(); flushList(); blocks.push({ type: heading[1].length === 2 ? "h3" : "h4", text: heading[2].trim() }); return; }
+    if (heading) {
+      flushParagraph();
+      flushList();
+      blocks.push({ type: heading[1].length === 2 ? "h3" : "h4", text: heading[2].trim() });
+      return;
+    }
     const bullet = BULLET.exec(line);
-    if (bullet) { flushParagraph(); startList("ul"); list.items.push(bullet[1]); return; }
+    if (bullet) {
+      flushParagraph();
+      startList("ul");
+      list.items.push(bullet[1]);
+      return;
+    }
     const numbered = NUMBERED.exec(line);
     // A lone "1. Title" line followed by text is a heading-like line, not a list; only runs of numbered lines are lists.
-    if (numbered && (list?.type === "ol" || NUMBERED.test((lines[index + 1] || "").trim()))) { flushParagraph(); startList("ol"); list.items.push(numbered[1]); return; }
+    if (numbered && (list?.type === "ol" || NUMBERED.test((lines[index + 1] || "").trim()))) {
+      flushParagraph();
+      startList("ol");
+      list.items.push(numbered[1]);
+      return;
+    }
     flushList();
     paragraph.push(line);
   });

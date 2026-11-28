@@ -1,6 +1,11 @@
-export function traceValidation(fields, categories, { requireDetails = true, requirePhoto = true, hasPhoto = false } = {}) {
+export function traceValidation(
+  fields,
+  categories,
+  { requireDetails = true, requirePhoto = true, hasPhoto = false } = {},
+) {
   const errors = {};
-  if (!categories.some((category) => category.id === fields.category_id)) errors.category_id = "Choose an active category.";
+  if (!categories.some((category) => category.id === fields.category_id))
+    errors.category_id = "Choose an active category.";
   if (requireDetails) {
     if (!fields.title?.trim()) errors.title = "Enter a title.";
     if (!fields.description?.trim()) errors.description = "Describe what you observed.";
@@ -10,4 +15,5 @@ export function traceValidation(fields, categories, { requireDetails = true, req
   return errors;
 }
 
-export const hasAttachedPhoto = (trace) => (trace.trace_media || []).some((media) => media.id && media.mime_type?.startsWith("image/"));
+export const hasAttachedPhoto = (trace) =>
+  (trace.trace_media || []).some((media) => media.id && media.mime_type?.startsWith("image/"));

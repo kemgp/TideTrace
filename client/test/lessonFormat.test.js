@@ -9,7 +9,10 @@ it("keeps plain text as paragraphs and preserves single line breaks", () => {
   ]);
   expect(parseLesson("")).toEqual([]);
   expect(parseLesson(undefined)).toEqual([]);
-  expect(parseLesson("a\r\n\r\nb")).toEqual([{ type: "p", lines: ["a"] }, { type: "p", lines: ["b"] }]);
+  expect(parseLesson("a\r\n\r\nb")).toEqual([
+    { type: "p", lines: ["a"] },
+    { type: "p", lines: ["b"] },
+  ]);
 });
 
 it("finds headings, bullets and numbered runs", () => {
@@ -22,7 +25,9 @@ it("finds headings, bullets and numbered runs", () => {
 });
 
 it("treats a lone numbered line as text, so older numbered headings still read as before", () => {
-  expect(parseLesson("1. Describe what you saw\nUse a specific title.")).toEqual([{ type: "p", lines: ["1. Describe what you saw", "Use a specific title."] }]);
+  expect(parseLesson("1. Describe what you saw\nUse a specific title.")).toEqual([
+    { type: "p", lines: ["1. Describe what you saw", "Use a specific title."] },
+  ]);
 });
 
 it("ends a list at the next heading or paragraph, and a paragraph at a list", () => {
@@ -31,11 +36,16 @@ it("ends a list at the next heading or paragraph, and a paragraph at a list", ()
     { type: "ul", items: ["one", "two"] },
     { type: "p", lines: ["After"] },
   ]);
-  expect(parseLesson("- one\n## Heading")).toEqual([{ type: "ul", items: ["one"] }, { type: "h3", text: "Heading" }]);
+  expect(parseLesson("- one\n## Heading")).toEqual([
+    { type: "ul", items: ["one"] },
+    { type: "h3", text: "Heading" },
+  ]);
 });
 
 it("does not treat hashes, dashes or asterisks without a following space as marks", () => {
-  expect(parseLesson("#hashtag\n-5 degrees\n*note*")).toEqual([{ type: "p", lines: ["#hashtag", "-5 degrees", "*note*"] }]);
+  expect(parseLesson("#hashtag\n-5 degrees\n*note*")).toEqual([
+    { type: "p", lines: ["#hashtag", "-5 degrees", "*note*"] },
+  ]);
 });
 
 it("splits bold runs and leaves lone asterisks alone", () => {
@@ -46,7 +56,9 @@ it("splits bold runs and leaves lone asterisks alone", () => {
 });
 
 it("passes markup through as text data", () => {
-  expect(parseLesson('<img src=x onerror="alert(1)">')).toEqual([{ type: "p", lines: ['<img src=x onerror="alert(1)">'] }]);
+  expect(parseLesson('<img src=x onerror="alert(1)">')).toEqual([
+    { type: "p", lines: ['<img src=x onerror="alert(1)">'] },
+  ]);
 });
 
 const IMG = "0a1b2c3d-0000-4000-8000-00000000abcd";
@@ -59,7 +71,12 @@ it("reads an image line on its own as an image block, and keeps other text conta
   ]);
   expect(parseLesson(`![](image:${IMG.toUpperCase()})`)).toEqual([{ type: "image", id: IMG, alt: "" }]);
   // Not an image: a web address, an unknown scheme, text around it, or a malformed id stay plain text.
-  for (const text of ["![x](https://example.test/a.png)", "![x](data:image/png;base64,AAAA)", `see ![x](image:${IMG}) here`, "![x](image:not-an-id)"]) {
+  for (const text of [
+    "![x](https://example.test/a.png)",
+    "![x](data:image/png;base64,AAAA)",
+    `see ![x](image:${IMG}) here`,
+    "![x](image:not-an-id)",
+  ]) {
     expect(parseLesson(text)).toEqual([{ type: "p", lines: [text] }]);
   }
 });
@@ -83,7 +100,9 @@ it("splits a lesson into chapters at each ## heading, with an introduction for t
 it("prepares imported text: normalises line endings and moves headings down when the file uses # titles", () => {
   expect(prepareImport("﻿Hello\r\nWorld\r\n")).toBe("Hello\nWorld");
   expect(prepareImport("## One\nText\n## Two")).toBe("## One\nText\n## Two");
-  expect(prepareImport("# Chapter\ntext\n## Section\n### Deep\n#hashtag")).toBe("## Chapter\ntext\n### Section\n### Deep\n#hashtag");
+  expect(prepareImport("# Chapter\ntext\n## Section\n### Deep\n#hashtag")).toBe(
+    "## Chapter\ntext\n### Section\n### Deep\n#hashtag",
+  );
   expect(prepareImport("   ")).toBe("");
   expect(MAX_IMPORT_CHARS).toBe(100000);
 });

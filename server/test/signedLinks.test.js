@@ -5,10 +5,30 @@ import { createSignedLinks } from "../src/signedLinks.js";
 // A stand-in for the Supabase client: counts signing calls and returns a new link each time.
 function storage() {
   const state = { single: 0, batch: 0, fail: false };
-  const db = { storage: { from: (bucket) => ({
-    createSignedUrl: async (path, seconds) => { state.single += 1; state.seconds = seconds; return state.fail ? { data: null, error: { status: 503, message: "down" } } : { data: { signedUrl: `${bucket}/${path}?n=${state.single}` }, error: null }; },
-    createSignedUrls: async (paths) => { state.batch += 1; return { data: paths.map((path) => path.startsWith("missing") ? { path, signedUrl: null, error: "Not found" } : { path, signedUrl: `${bucket}/${path}?b=${state.batch}`, error: null }), error: null }; },
-  }) } };
+  const db = {
+    storage: {
+      from: (bucket) => ({
+        createSignedUrl: async (path, seconds) => {
+          state.single += 1;
+          state.seconds = seconds;
+          return state.fail
+            ? { data: null, error: { status: 503, message: "down" } }
+            : { data: { signedUrl: `${bucket}/${path}?n=${state.single}` }, error: null };
+        },
+        createSignedUrls: async (paths) => {
+          state.batch += 1;
+          return {
+            data: paths.map((path) =>
+              path.startsWith("missing")
+                ? { path, signedUrl: null, error: "Not found" }
+                : { path, signedUrl: `${bucket}/${path}?b=${state.batch}`, error: null },
+            ),
+            error: null,
+          };
+        },
+      }),
+    },
+  };
   return { db, state };
 }
 

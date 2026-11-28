@@ -1,4 +1,4 @@
-# TideTrace — Handoff (updated 2026-11-28, staging rebuilt; speed S1 to S4 merged and checked on staging; next C2)
+# TideTrace — Handoff (updated 2026-11-29, speed S1 to S4 merged; C2 formatter and linter on a branch)
 
 Current state of the project, what was changed in the latest session, and what is left.
 
@@ -8,6 +8,18 @@ Current state of the project, what was changed in the latest session, and what i
 
 
 
+
+### 2026-11-29: C2 formatter and linter, `chore/format-and-lint`, three commits, not pushed yet
+
+- Prettier 3.10 (`.prettierrc.json`: 120 characters, double quotes, semicolons, trailing commas) formats JS, JSX, CSS and JSON. Markdown, SQL, HTML, lock files and `client/public` are left alone (`.prettierignore`). `npm run format`, `npm run format:check`.
+- ESLint 9 (`eslint.config.mjs`): recommended rules; React hooks `rules-of-hooks` (error) and `exhaustive-deps` (warn); jsx-a11y with `aria-role` checking HTML elements only (our `<RequireRole role="user">` is a prop). ESLint 9, not 10: `eslint-plugin-jsx-a11y` 6.10 does not support 10 yet; npm marks ESLint 9 as no longer supported, so upgrade when the plugin catches up. `npm run lint`.
+- CI (`.github/workflows/ci.yml`) runs the format check and lint before the tests. Errors fail; warnings are allowed.
+- Commit `b102d8b`: tools, config and lint fixes (94 errors to 0, same behaviour): unused imports, variables and test arguments; a literal byte order mark in `importText.js` written as `\uFEFF`; an unneeded escape in `EditTide.jsx`; `.parked-dashboard-polish/` (not in git) ignored. Also steadier client test settings: `maxWorkers: "50%"` and `testTimeout: 15000` in `client/vitest.config.mjs`, `asyncUtilTimeout: 3000` in `client/test/setup.js`. On the Mac the full client run failed 9 to 120 tests depending on load (different tests each time; each passed alone); with these settings it passed.
+- Commit `39f5efd`: reformat only, 302 files (lines over 200 characters: 431 to 26). Checked: 281 files identical after minifying (JS, JSX, CSS) or parsing (JSON); the other 21 differ only where browsers and React treat them the same (a trailing space in JSX text moved into `{" "}`; in CSS custom properties a space after the colon and lowercase hex). Listed in `.git-blame-ignore-revs`; for local blame run `git config blame.ignoreRevsFile .git-blame-ignore-revs`.
+- Lint warnings left (50): 15 `react-hooks/exhaustive-deps`; 35 from eleven jsx-a11y rules the code does not meet yet (`a11yToFix` in `eslint.config.mjs`: clickable non-buttons without keyboard support, `autoFocus`, a video without captions, alt text saying "image", a label without text, and others). Next: an accessibility pull request that fixes them and turns those rules back into errors.
+- Not turned on: the React Compiler rules in `eslint-plugin-react-hooks` 7. They would report 53 `refs`, 24 `set-state-in-effect` and 3 `immutability` in `client/src`.
+- `npm install` reported 9 audit findings (4 moderate, 5 high); not looked into yet. Run `npm audit` and decide separately.
+- Merge this before starting any other branch: it touches almost every file.
 
 ### 2026-11-28: Speed S4 (short caching of public data), merged into `staging` (PR #75)
 

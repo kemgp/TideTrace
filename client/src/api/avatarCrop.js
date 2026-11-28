@@ -2,8 +2,8 @@
 export function avatarCrop(width, height, zoom = 1, x = 0, y = 0) {
   const size = Math.min(width, height) / Math.max(1, zoom);
   return {
-    x: (width - size) * (Math.max(-1, Math.min(1, x)) + 1) / 2,
-    y: (height - size) * (Math.max(-1, Math.min(1, y)) + 1) / 2,
+    x: ((width - size) * (Math.max(-1, Math.min(1, x)) + 1)) / 2,
+    y: ((height - size) * (Math.max(-1, Math.min(1, y)) + 1)) / 2,
     size,
   };
 }

@@ -1,29 +1,29 @@
-'use client';
+"use client";
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef } from "react";
 
-import './SpotlightCard.css';
+import "./SpotlightCard.css";
 
 const THEMES = {
   dark: {
-    surface: '#111111',
-    border: 'rgba(255, 255, 255, 0.08)',
-    shadow: '0 24px 48px -24px rgba(0, 0, 0, 0.6)',
-    light: '#ffffff',
+    surface: "#111111",
+    border: "rgba(255, 255, 255, 0.08)",
+    shadow: "0 24px 48px -24px rgba(0, 0, 0, 0.6)",
+    light: "#ffffff",
     fill: 1,
-    edge: 1
+    edge: 1,
   },
   light: {
-    surface: '#ffffff',
-    border: 'rgba(24, 24, 27, 0.1)',
-    shadow: '0 1px 2px rgba(24, 24, 27, 0.04), 0 18px 40px -20px rgba(24, 24, 27, 0.16)',
-    light: '#18181b',
+    surface: "#ffffff",
+    border: "rgba(24, 24, 27, 0.1)",
+    shadow: "0 1px 2px rgba(24, 24, 27, 0.04), 0 18px 40px -20px rgba(24, 24, 27, 0.16)",
+    light: "#18181b",
     fill: 0.28,
-    edge: 0.7
-  }
+    edge: 0.7,
+  },
 };
 
-const SHAPES = ['circle', 'beam'];
+const SHAPES = ["circle", "beam"];
 
 const NOISE =
   "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E\")";
@@ -43,25 +43,25 @@ const falloff = (color, softness) => {
     const glow = Math.exp(-4.6 * g * g) * (1 - g ** 6);
     list.push(stop(smooth + (glow - smooth) * soft, t));
   }
-  return list.join(', ');
+  return list.join(", ");
 };
 
 const SpotlightCard = ({
   children,
-  className = '',
+  className = "",
   style,
   spotlightColor,
   intensity = 0.15,
   spotlightSize = 240,
   softness = 0.7,
-  shape = 'circle',
+  shape = "circle",
   borderGlow = 0.6,
   proximity = 80,
   smoothing = 0.3,
   ambient = false,
   flare = true,
   grain = 0,
-  theme = 'dark',
+  theme = "dark",
   ...rest
 }) => {
   const rootRef = useRef(null);
@@ -71,7 +71,7 @@ const SpotlightCard = ({
   const wakeRef = useRef(null);
   const palette = THEMES[theme] ?? THEMES.dark;
   const color = spotlightColor ?? palette.light;
-  const form = SHAPES.includes(shape) ? shape : 'circle';
+  const form = SHAPES.includes(shape) ? shape : "circle";
   const settings = {
     shape: form,
     fill: falloff(color, softness),
@@ -83,7 +83,7 @@ const SpotlightCard = ({
     smoothing: clamp(smoothing, 0, 1),
     ambient,
     flare,
-    grain: clamp(grain, 0, 1)
+    grain: clamp(grain, 0, 1),
   };
   const settingsRef = useRef(settings);
   settingsRef.current = settings;
@@ -99,28 +99,28 @@ const SpotlightCard = ({
     const edge = edgeRef.current;
     if (!root || !light || !noise || !edge || !window.IntersectionObserver) return undefined;
 
-    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+    const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
     const state = { x: 0, y: 0, presence: 0, flare: 0, time: Math.random() * 60, pressed: false, visible: true };
     const pointer = { x: 0, y: 0, active: false };
-    const drawn = { light: '', edge: '', noise: '' };
+    const drawn = { light: "", edge: "", noise: "" };
     let focus = null;
     let raf = 0;
     let last = 0;
     let alive = true;
 
     const gradient = (s, size, x, y, stops) => {
-      if (s.shape === 'beam') {
+      if (s.shape === "beam") {
         const reach = Math.max(size * 0.6, y + size * 0.55);
         return `radial-gradient(${(size * 0.55).toFixed(1)}px ${reach.toFixed(1)}px at ${x.toFixed(1)}px 0px, ${stops})`;
       }
       return `radial-gradient(circle ${size.toFixed(1)}px at ${x.toFixed(1)}px ${y.toFixed(1)}px, ${stops})`;
     };
 
-    const paint = s => {
+    const paint = (s) => {
       const size = s.size * (1 + 0.2 * state.flare);
       const boost = 1 + 0.7 * state.flare;
       const fill = gradient(s, size, state.x, state.y, s.fill);
-      const rim = gradient(s, size * 0.6, state.x, s.shape === 'beam' ? 0 : state.y, s.edge);
+      const rim = gradient(s, size * 0.6, state.x, s.shape === "beam" ? 0 : state.y, s.edge);
       if (fill !== drawn.light) {
         drawn.light = fill;
         light.style.background = fill;
@@ -131,7 +131,7 @@ const SpotlightCard = ({
       }
       light.style.opacity = String(Math.min(1, state.presence * s.intensity * boost));
       edge.style.opacity = String(Math.min(1, state.presence * s.borderGlow * boost));
-      const grainy = s.grain > 0 ? gradient(s, size, state.x, state.y, '#000 0%, transparent 100%') : 'none';
+      const grainy = s.grain > 0 ? gradient(s, size, state.x, state.y, "#000 0%, transparent 100%") : "none";
       if (grainy !== drawn.noise) {
         drawn.noise = grainy;
         noise.style.webkitMaskImage = grainy;
@@ -140,7 +140,7 @@ const SpotlightCard = ({
       noise.style.opacity = String(state.presence * s.grain);
     };
 
-    const tick = now => {
+    const tick = (now) => {
       raf = 0;
       if (!alive) return;
       const s = settingsRef.current;
@@ -195,36 +195,36 @@ const SpotlightCard = ({
     };
     wakeRef.current = wake;
 
-    const onMove = event => {
+    const onMove = (event) => {
       pointer.x = event.clientX;
       pointer.y = event.clientY;
       pointer.active = true;
       if (state.presence > 0 || settingsRef.current.proximity > 0 || root.contains(event.target)) wake();
     };
-    const onOut = event => {
+    const onOut = (event) => {
       if (event.relatedTarget) return;
       pointer.active = false;
       wake();
     };
-    const onDown = event => {
+    const onDown = (event) => {
       pointer.x = event.clientX;
       pointer.y = event.clientY;
       pointer.active = true;
       state.pressed = true;
       wake();
     };
-    const onUp = event => {
-      if (event.pointerType !== 'mouse') pointer.active = false;
-      if (!state.pressed && event.pointerType === 'mouse') return;
+    const onUp = (event) => {
+      if (event.pointerType !== "mouse") pointer.active = false;
+      if (!state.pressed && event.pointerType === "mouse") return;
       state.pressed = false;
       wake();
     };
-    const onFocusIn = event => {
-      if (!(event.target instanceof Element) || !event.target.matches(':focus-visible')) return;
+    const onFocusIn = (event) => {
+      if (!(event.target instanceof Element) || !event.target.matches(":focus-visible")) return;
       focus = event.target;
       wake();
     };
-    const onFocusOut = event => {
+    const onFocusOut = (event) => {
       if (root.contains(event.relatedTarget)) return;
       focus = null;
       wake();
@@ -233,33 +233,33 @@ const SpotlightCard = ({
       if (pointer.active || state.presence > 0) wake();
     };
 
-    const observer = new IntersectionObserver(entries => {
-      state.visible = entries.some(entry => entry.isIntersecting);
+    const observer = new IntersectionObserver((entries) => {
+      state.visible = entries.some((entry) => entry.isIntersecting);
       if (state.visible) wake();
     });
     observer.observe(root);
-    window.addEventListener('pointermove', onMove);
-    window.addEventListener('pointerup', onUp);
-    window.addEventListener('pointercancel', onUp);
-    window.addEventListener('scroll', onScroll, { capture: true, passive: true });
-    document.addEventListener('pointerout', onOut);
-    root.addEventListener('pointerdown', onDown);
-    root.addEventListener('focusin', onFocusIn);
-    root.addEventListener('focusout', onFocusOut);
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", onUp);
+    window.addEventListener("pointercancel", onUp);
+    window.addEventListener("scroll", onScroll, { capture: true, passive: true });
+    document.addEventListener("pointerout", onOut);
+    root.addEventListener("pointerdown", onDown);
+    root.addEventListener("focusin", onFocusIn);
+    root.addEventListener("focusout", onFocusOut);
     wake();
 
     return () => {
       alive = false;
       cancelAnimationFrame(raf);
       observer.disconnect();
-      window.removeEventListener('pointermove', onMove);
-      window.removeEventListener('pointerup', onUp);
-      window.removeEventListener('pointercancel', onUp);
-      window.removeEventListener('scroll', onScroll, { capture: true });
-      document.removeEventListener('pointerout', onOut);
-      root.removeEventListener('pointerdown', onDown);
-      root.removeEventListener('focusin', onFocusIn);
-      root.removeEventListener('focusout', onFocusOut);
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onUp);
+      window.removeEventListener("pointercancel", onUp);
+      window.removeEventListener("scroll", onScroll, { capture: true });
+      document.removeEventListener("pointerout", onOut);
+      root.removeEventListener("pointerdown", onDown);
+      root.removeEventListener("focusin", onFocusIn);
+      root.removeEventListener("focusout", onFocusOut);
       wakeRef.current = null;
     };
   }, []);
@@ -267,12 +267,12 @@ const SpotlightCard = ({
   return (
     <div
       ref={rootRef}
-      className={`spotlight-card${className ? ` ${className}` : ''}`}
+      className={`spotlight-card${className ? ` ${className}` : ""}`}
       style={{
-        '--spotlight-card-surface': palette.surface,
-        '--spotlight-card-border': palette.border,
-        '--spotlight-card-shadow': palette.shadow,
-        ...style
+        "--spotlight-card-surface": palette.surface,
+        "--spotlight-card-border": palette.border,
+        "--spotlight-card-shadow": palette.shadow,
+        ...style,
       }}
       {...rest}
     >

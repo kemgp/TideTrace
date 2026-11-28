@@ -6,7 +6,14 @@ import { PasswordField } from "../src/pages/auth/AuthLayout.jsx";
 
 function Field({ newPassword = true }) {
   const [value, setValue] = useState("");
-  return <PasswordField id="password" newPassword={newPassword} value={value} onChange={(event) => setValue(event.target.value)} />;
+  return (
+    <PasswordField
+      id="password"
+      newPassword={newPassword}
+      value={value}
+      onChange={(event) => setValue(event.target.value)}
+    />
+  );
 }
 
 describe("password validation badge", () => {

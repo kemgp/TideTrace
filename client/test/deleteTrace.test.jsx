@@ -6,24 +6,49 @@ import App from "../src/App.jsx";
 import { SESSION_KEY } from "../src/api/session.js";
 
 const profile = { id: "member-id", display_name: "Member", role: "user", status: "active" };
-const trace = { id: "20000000-0000-4000-8000-000000000001", author_id: profile.id, title: "Coastal survey",
-  description: "Observed seagrass", location_name: "Coast", category: { id: "category", name: "Seagrass" },
-  status: "approved", version: 1, trace_media: [] };
+const trace = {
+  id: "20000000-0000-4000-8000-000000000001",
+  author_id: profile.id,
+  title: "Coastal survey",
+  description: "Observed seagrass",
+  location_name: "Coast",
+  category: { id: "category", name: "Seagrass" },
+  status: "approved",
+  version: 1,
+  trace_media: [],
+};
 const response = (data) => ({ ok: true, status: 200, json: async () => ({ data }) });
-const failure = (code = "FAILED", message = "Please try again.") => ({ ok: false, status: 502, json: async () => ({ error: { code, message } }) });
+const failure = (code = "FAILED", message = "Please try again.") => ({
+  ok: false,
+  status: 502,
+  json: async () => ({ error: { code, message } }),
+});
 const endpoint = `/api/traces/${trace.id}`;
 
 beforeEach(() => {
   // jsdom does not implement the native modal's top layer or focus handling.
   Object.defineProperties(HTMLDialogElement.prototype, {
-    showModal: { configurable: true, value: function () { this.open = true; } },
-    close: { configurable: true, value: function () { this.open = false; } },
+    showModal: {
+      configurable: true,
+      value: function () {
+        this.open = true;
+      },
+    },
+    close: {
+      configurable: true,
+      value: function () {
+        this.open = false;
+      },
+    },
   });
 });
 
 function setup({ saved = trace, remove = () => ({ ok: true, status: 204 }) } = {}) {
   let deleted = false;
-  window.sessionStorage.setItem(SESSION_KEY, JSON.stringify({ access_token: "access", refresh_token: "refresh", expires_at: Date.now() / 1000 + 3600 }));
+  window.sessionStorage.setItem(
+    SESSION_KEY,
+    JSON.stringify({ access_token: "access", refresh_token: "refresh", expires_at: Date.now() / 1000 + 3600 }),
+  );
   const calls = vi.fn(async (url, options) => {
     if (url === "/api/auth/me") return response(profile);
     if ((url === endpoint && options.method === "DELETE") || url === `${endpoint}/photo-cleanup`) {
@@ -41,7 +66,13 @@ function setup({ saved = trace, remove = () => ({ ok: true, status: 204 }) } = {
 }
 
 function open(path = `/user/contributions/${trace.id}`) {
-  render(<StrictMode><MemoryRouter initialEntries={[path]}><App /></MemoryRouter></StrictMode>);
+  render(
+    <StrictMode>
+      <MemoryRouter initialEntries={[path]}>
+        <App />
+      </MemoryRouter>
+    </StrictMode>,
+  );
 }
 
 async function dialog() {
@@ -49,17 +80,24 @@ async function dialog() {
   return screen.getByRole("dialog", { name: "Delete this trace?" });
 }
 
-it.each(["draft", "pending", "revision_requested", "rejected", "approved"])("offers owner deletion for %s and shows one toast after confirmation", async (status) => {
-  const calls = setup({ saved: { ...trace, status } });
-  open();
-  const modal = await dialog();
-  expect(within(modal).getByText("This can't be undone.")).toBeTruthy();
-  expect(Boolean(within(modal).queryByText("It will no longer be visible to the community."))).toBe(status === "approved");
-  fireEvent.click(within(modal).getByRole("button", { name: "Delete", exact: true }));
-  await screen.findByRole("heading", { name: "Your traces & their status" });
-  expect(await screen.findAllByText("Trace deleted.")).toHaveLength(1);
-  expect(calls.mock.calls.filter(([url, options]) => url === endpoint && options.method === "DELETE")).toHaveLength(1);
-});
+it.each(["draft", "pending", "revision_requested", "rejected", "approved"])(
+  "offers owner deletion for %s and shows one toast after confirmation",
+  async (status) => {
+    const calls = setup({ saved: { ...trace, status } });
+    open();
+    const modal = await dialog();
+    expect(within(modal).getByText("This can't be undone.")).toBeTruthy();
+    expect(Boolean(within(modal).queryByText("It will no longer be visible to the community."))).toBe(
+      status === "approved",
+    );
+    fireEvent.click(within(modal).getByRole("button", { name: "Delete", exact: true }));
+    await screen.findByRole("heading", { name: "Your traces & their status" });
+    expect(await screen.findAllByText("Trace deleted.")).toHaveLength(1);
+    expect(calls.mock.calls.filter(([url, options]) => url === endpoint && options.method === "DELETE")).toHaveLength(
+      1,
+    );
+  },
+);
 
 it("cancel and Escape send no delete request and return focus to the trigger", async () => {
   const calls = setup();
@@ -79,7 +117,12 @@ it("cancel and Escape send no delete request and return focus to the trigger", a
 
 it("disables confirmation with a spinner while deleting and keeps failures inline", async () => {
   let finish;
-  const calls = setup({ remove: () => new Promise((resolve) => { finish = resolve; }) });
+  const calls = setup({
+    remove: () =>
+      new Promise((resolve) => {
+        finish = resolve;
+      }),
+  });
   open();
   const modal = await dialog();
   const confirm = within(modal).getByRole("button", { name: "Delete", exact: true });
@@ -99,19 +142,34 @@ it("disables confirmation with a spinner while deleting and keeps failures inlin
 });
 
 it("retries failed photo removal without repeating deletion or a confirmation dialog", async () => {
-  const calls = setup({ remove: (url) => url.endsWith("/photo-cleanup") ? { ok: true, status: 204 }
-    : failure("TRACE_PHOTO_CLEANUP_FAILED", "The trace is deleted, but its photos could not be removed. Retry photo removal.") });
+  const calls = setup({
+    remove: (url) =>
+      url.endsWith("/photo-cleanup")
+        ? { ok: true, status: 204 }
+        : failure(
+            "TRACE_PHOTO_CLEANUP_FAILED",
+            "The trace is deleted, but its photos could not be removed. Retry photo removal.",
+          ),
+  });
   open();
   const modal = await dialog();
   fireEvent.click(within(modal).getByRole("button", { name: "Delete", exact: true }));
   fireEvent.click(await within(modal).findByRole("button", { name: "Retry photo removal" }));
   await screen.findByText("Trace deleted.");
   expect(calls.mock.calls.filter(([, options]) => options.method === "DELETE")).toHaveLength(1);
-  expect(calls.mock.calls.some(([url, options]) => url === `${endpoint}/photo-cleanup` && options.method === "POST")).toBe(true);
+  expect(
+    calls.mock.calls.some(([url, options]) => url === `${endpoint}/photo-cleanup` && options.method === "POST"),
+  ).toBe(true);
 });
 
 it("treats a 404 on the first delete as already gone and leaves with one notice", async () => {
-  const calls = setup({ remove: () => ({ ok: false, status: 404, json: async () => ({ error: { code: "NOT_FOUND", message: "Record not found." } }) }) });
+  const calls = setup({
+    remove: () => ({
+      ok: false,
+      status: 404,
+      json: async () => ({ error: { code: "NOT_FOUND", message: "Record not found." } }),
+    }),
+  });
   open();
   const modal = await dialog();
   fireEvent.click(within(modal).getByRole("button", { name: "Delete", exact: true }));
@@ -123,11 +181,24 @@ it("treats a 404 on the first delete as already gone and leaves with one notice"
 
 it("treats a 404 on photo-removal retry as finished", async () => {
   let first = true;
-  setup({ remove: (url) => {
-    if (url.endsWith("/photo-cleanup")) return { ok: false, status: 404, json: async () => ({ error: { code: "NOT_FOUND", message: "Record not found." } }) };
-    if (first) { first = false; return failure("TRACE_PHOTO_CLEANUP_FAILED", "The trace is deleted, but its photos could not be removed. Retry photo removal."); }
-    return { ok: true, status: 204 };
-  } });
+  setup({
+    remove: (url) => {
+      if (url.endsWith("/photo-cleanup"))
+        return {
+          ok: false,
+          status: 404,
+          json: async () => ({ error: { code: "NOT_FOUND", message: "Record not found." } }),
+        };
+      if (first) {
+        first = false;
+        return failure(
+          "TRACE_PHOTO_CLEANUP_FAILED",
+          "The trace is deleted, but its photos could not be removed. Retry photo removal.",
+        );
+      }
+      return { ok: true, status: 204 };
+    },
+  });
   open();
   const modal = await dialog();
   fireEvent.click(within(modal).getByRole("button", { name: "Delete", exact: true }));
@@ -139,12 +210,19 @@ it("quietly asks the server to finish pending photo removal when contributions o
   const calls = setup();
   open("/user/contributions");
   await screen.findByRole("heading", { name: "Your traces & their status" });
-  await waitFor(() => expect(calls.mock.calls.filter(([url, options]) => url === "/api/contributions/photo-cleanup" && options.method === "POST")).toHaveLength(1));
+  await waitFor(() =>
+    expect(
+      calls.mock.calls.filter(
+        ([url, options]) => url === "/api/contributions/photo-cleanup" && options.method === "POST",
+      ),
+    ).toHaveLength(1),
+  );
   expect(screen.queryByRole("alert")).toBeNull();
 });
 
 it("deletes from the contributions ⋯ menu after confirming, and refreshes the list", async () => {
-  setup(); open("/user/contributions");
+  setup();
+  open("/user/contributions");
   const more = await screen.findByRole("button", { name: `More actions for ${trace.title}` });
   expect(more.closest("a")).toBeNull();
   fireEvent.click(more);
@@ -157,14 +235,16 @@ it("deletes from the contributions ⋯ menu after confirming, and refreshes the 
 });
 
 it("offers Delete on the owner's public detail", async () => {
-  setup(); open(`/user/traces/${trace.id}`);
+  setup();
+  open(`/user/traces/${trace.id}`);
   fireEvent.click(await screen.findByRole("button", { name: "More actions" }));
   fireEvent.click(await screen.findByRole("menuitem", { name: "Delete trace" }));
   expect(screen.getByRole("dialog", { name: "Delete this trace?" })).toBeTruthy();
 });
 
 it("does not ask to discard a selected photo after deletion was already confirmed", async () => {
-  setup({ saved: { ...trace, status: "draft" } }); open();
+  setup({ saved: { ...trace, status: "draft" } });
+  open();
   fireEvent.change(await screen.findByLabelText(/^Choose a photo/), {
     target: { files: [new File([new Uint8Array(12)], "coast.png", { type: "image/png" })] },
   });
@@ -177,7 +257,8 @@ it("does not ask to discard a selected photo after deletion was already confirme
 });
 
 it("never offers Delete on someone else's detail", async () => {
-  setup({ saved: { ...trace, author_id: "other-member" } }); open(`/user/traces/${trace.id}`);
+  setup({ saved: { ...trace, author_id: "other-member" } });
+  open(`/user/traces/${trace.id}`);
   await screen.findByRole("heading", { name: trace.title });
   fireEvent.click(screen.getByRole("button", { name: "More actions" }));
   expect(screen.queryByRole("menuitem", { name: "Delete trace" })).toBeNull();

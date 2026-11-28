@@ -11,10 +11,16 @@ export function readRoleHint() {
   try {
     const value = window.sessionStorage.getItem(KEY);
     return ROLES.includes(value) ? value : "user";
-  } catch { return "user"; }
+  } catch {
+    return "user";
+  }
 }
 
 export function writeRoleHint(role) {
   if (!ROLES.includes(role)) return;
-  try { window.sessionStorage.setItem(KEY, role); } catch { /* Optional hint only. */ }
+  try {
+    window.sessionStorage.setItem(KEY, role);
+  } catch {
+    /* Optional hint only. */
+  }
 }

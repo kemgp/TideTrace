@@ -1,38 +1,65 @@
 import React from "react";
 import { afterAll, beforeAll, expect, it, vi } from "vitest";
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "./router.jsx";
 import App from "../src/App.jsx";
 import { SESSION_KEY } from "../src/api/session.js";
 
 const ok = (data) => ({ ok: true, status: 200, json: async () => ({ data }) });
 function setup(path, history = [], role = "admin") {
-  sessionStorage.setItem(SESSION_KEY, JSON.stringify({ access_token: "test-access", refresh_token: "test-refresh", expires_at: Date.now() / 1000 + 3600 }));
+  sessionStorage.setItem(
+    SESSION_KEY,
+    JSON.stringify({
+      access_token: "test-access",
+      refresh_token: "test-refresh",
+      expires_at: Date.now() / 1000 + 3600,
+    }),
+  );
   const fetcher = vi.fn(async (url) => {
-    if (url === "/api/auth/me") return ok({ id: "admin-test", display_name: "Test Admin", role, email: "admin@example.test", status: "active" });
+    if (url === "/api/auth/me")
+      return ok({ id: "admin-test", display_name: "Test Admin", role, email: "admin@example.test", status: "active" });
     if (url.startsWith("/api/moderation/history")) {
       const params = new URL(url, "http://localhost").searchParams;
-      const states = { approved: ["approved"], revision: ["revision_requested"], rejected: ["rejected"], kept: ["visible", "kept"], removed: ["hidden", "removed", "resolved"], dismissed: ["dismissed"] };
-      const filtered = params.has("outcome") ? history.filter(row => states[params.get("outcome")].includes(row.to_state)) : history;
+      const states = {
+        approved: ["approved"],
+        revision: ["revision_requested"],
+        rejected: ["rejected"],
+        kept: ["visible", "kept"],
+        removed: ["hidden", "removed", "resolved"],
+        dismissed: ["dismissed"],
+      };
+      const filtered = params.has("outcome")
+        ? history.filter((row) => states[params.get("outcome")].includes(row.to_state))
+        : history;
       const offset = Number(params.get("offset"));
       return ok(filtered.slice(offset, offset + Number(params.get("limit"))));
     }
     return ok([]);
   });
   vi.stubGlobal("fetch", fetcher);
-  render(<MemoryRouter initialEntries={[path]}><App /></MemoryRouter>);
+  render(
+    <MemoryRouter initialEntries={[path]}>
+      <App />
+    </MemoryRouter>,
+  );
   return fetcher;
 }
 // jsdom does not implement the browser's native dialog methods.
 const originalShow = HTMLDialogElement.prototype.showModal;
 const originalClose = HTMLDialogElement.prototype.close;
 beforeAll(() => {
-  HTMLDialogElement.prototype.showModal = function () { this.open = true; };
-  HTMLDialogElement.prototype.close = function () { this.open = false; };
+  HTMLDialogElement.prototype.showModal = function () {
+    this.open = true;
+  };
+  HTMLDialogElement.prototype.close = function () {
+    this.open = false;
+  };
 });
 afterAll(() => {
-  if (originalShow) HTMLDialogElement.prototype.showModal = originalShow; else delete HTMLDialogElement.prototype.showModal;
-  if (originalClose) HTMLDialogElement.prototype.close = originalClose; else delete HTMLDialogElement.prototype.close;
+  if (originalShow) HTMLDialogElement.prototype.showModal = originalShow;
+  else delete HTMLDialogElement.prototype.showModal;
+  if (originalClose) HTMLDialogElement.prototype.close = originalClose;
+  else delete HTMLDialogElement.prototype.close;
 });
 
 it("navigates between the admin content, settings, and analytics screens", async () => {
@@ -55,13 +82,29 @@ it("loads the real moderator list without offering demo permission edits", async
   await screen.findByText("No accounts match these filters.");
   expect(screen.queryByText("Rica Lopez")).toBeNull();
   expect(screen.queryByText("Assign permissions")).toBeNull();
-  expect(fetcher.mock.calls.some(([url]) => url.startsWith("/api/admin/users?") && url.includes("role=moderator"))).toBe(true);
+  expect(
+    fetcher.mock.calls.some(([url]) => url.startsWith("/api/admin/users?") && url.includes("role=moderator")),
+  ).toBe(true);
 });
 
 it("filters saved history by decision and keeps trace links", async () => {
   setup("/admin/review/history", [
-    { id: "decision-1", action: "review_trace", trace_id: "trace-1", trace: { title: "Approved reef", author: { display_name: "Trace Author" } }, to_state: "approved", actor: { display_name: "Reviewer" }, created_at: "2026-09-27T00:00:00Z" },
-    { id: "decision-2", action: "review_report", report: { trace: { title: "Dismissed report" } }, to_state: "dismissed", created_at: "2026-09-27T00:00:00Z" },
+    {
+      id: "decision-1",
+      action: "review_trace",
+      trace_id: "trace-1",
+      trace: { title: "Approved reef", author: { display_name: "Trace Author" } },
+      to_state: "approved",
+      actor: { display_name: "Reviewer" },
+      created_at: "2026-09-27T00:00:00Z",
+    },
+    {
+      id: "decision-2",
+      action: "review_report",
+      report: { trace: { title: "Dismissed report" } },
+      to_state: "dismissed",
+      created_at: "2026-09-27T00:00:00Z",
+    },
   ]);
   await screen.findByText("Approved reef");
   expect(screen.getByText(/Reviewed by Reviewer/)).toBeTruthy();
@@ -89,14 +132,30 @@ it.each(["/admin/settings", "/admin/analytics"])("keeps %s restricted to admins"
 });
 
 it("links system logs to moderator decision history", async () => {
- setup("/admin/settings?tab=logs");
- const link = await screen.findByRole("link", { name: "View moderation decisions" });
- expect(link.getAttribute("href")).toBe("/admin/review/history");
+  setup("/admin/settings?tab=logs");
+  const link = await screen.findByRole("link", { name: "View moderation decisions" });
+  expect(link.getAttribute("href")).toBe("/admin/review/history");
 });
 
 it("paginates matching history and disables Next on full final and empty pages", async () => {
-  const approved = Array.from({ length: 12 }, (_, i) => ({ id: `approved-${i}`, action: "review_trace", trace_id: `trace-${i}`, trace: { title: `Approved ${i}` }, to_state: "approved", created_at: "2026-09-27T00:00:00Z" }));
-  const fetcher = setup("/admin/review/history", [{ id: "reject", action: "review_trace", trace: { title: "Rejected reef" }, to_state: "rejected", created_at: "2026-09-27T00:00:00Z" }, ...approved]);
+  const approved = Array.from({ length: 12 }, (_, i) => ({
+    id: `approved-${i}`,
+    action: "review_trace",
+    trace_id: `trace-${i}`,
+    trace: { title: `Approved ${i}` },
+    to_state: "approved",
+    created_at: "2026-09-27T00:00:00Z",
+  }));
+  const fetcher = setup("/admin/review/history", [
+    {
+      id: "reject",
+      action: "review_trace",
+      trace: { title: "Rejected reef" },
+      to_state: "rejected",
+      created_at: "2026-09-27T00:00:00Z",
+    },
+    ...approved,
+  ]);
   await screen.findByText("Rejected reef");
   fireEvent.click(screen.getByRole("button", { name: "Approved" }));
   await screen.findByText("Approved 0");

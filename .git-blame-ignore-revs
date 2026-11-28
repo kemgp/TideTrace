@@ -1,0 +1,5 @@
+# Commits that only reformat code. GitHub's blame view skips them automatically.
+# For local blame: git config blame.ignoreRevsFile .git-blame-ignore-revs
+
+# C2: reformat with Prettier (formatting only), 29 Nov 2026
+39f5efd849ff55f84ae201d14795bea3a079c713

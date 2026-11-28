@@ -7,8 +7,11 @@ export async function withAuthorPhotos(db, links, rows) {
   const paths = [...new Set(rows.map((row) => row.author?.avatar_path).filter(Boolean))];
   let urls = new Map();
   if (paths.length) {
-    try { urls = await links.many(db, "profile-photos", paths); }
-    catch { /* Use initials until the next read succeeds. */ }
+    try {
+      urls = await links.many(db, "profile-photos", paths);
+    } catch {
+      /* Use initials until the next read succeeds. */
+    }
   }
   return rows.map((row) => {
     if (!row.author) return row;

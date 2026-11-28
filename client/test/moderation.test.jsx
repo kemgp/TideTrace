@@ -6,14 +6,43 @@ import App from "../src/App.jsx";
 import { SESSION_KEY } from "../src/api/session.js";
 
 const category = { id: "30000000-0000-4000-8000-000000000001", name: "Seagrass" };
-const profile = { id: "current-user", display_name: "Actual Member", email: "member@example.test", status: "active", role: "moderator" };
-const trace = (overrides = {}) => ({ id: "20000000-0000-4000-8000-000000000001", title: "Saved seagrass survey", description: "Saved description", author_id: "member-author",
-  category_id: category.id, category, author: { id: profile.id, display_name: profile.display_name }, location_name: "Real coast", status: "pending", version: 3, created_at: "2026-09-22T12:00:00Z", ...overrides });
+const profile = {
+  id: "current-user",
+  display_name: "Actual Member",
+  email: "member@example.test",
+  status: "active",
+  role: "moderator",
+};
+const trace = (overrides = {}) => ({
+  id: "20000000-0000-4000-8000-000000000001",
+  title: "Saved seagrass survey",
+  description: "Saved description",
+  author_id: "member-author",
+  category_id: category.id,
+  category,
+  author: { id: profile.id, display_name: profile.display_name },
+  location_name: "Real coast",
+  status: "pending",
+  version: 3,
+  created_at: "2026-09-22T12:00:00Z",
+  ...overrides,
+});
 const response = (data) => ({ ok: true, status: 200, json: async () => ({ data }) });
-const failure = (status = 503) => ({ ok: false, status, json: async () => ({ error: { code: "FAILED", message: "Unable to load saved records." } }) });
+const failure = (status = 503) => ({
+  ok: false,
+  status,
+  json: async () => ({ error: { code: "FAILED", message: "Unable to load saved records." } }),
+});
 
 function setup(handler, role = profile.role) {
-  window.sessionStorage.setItem(SESSION_KEY, JSON.stringify({ access_token: "live-access", refresh_token: "refresh", expires_at: Math.floor(Date.now() / 1000) + 3600 }));
+  window.sessionStorage.setItem(
+    SESSION_KEY,
+    JSON.stringify({
+      access_token: "live-access",
+      refresh_token: "refresh",
+      expires_at: Math.floor(Date.now() / 1000) + 3600,
+    }),
+  );
   const calls = vi.fn(async (url, options) => {
     if (url === "/api/auth/me") return response({ ...profile, role });
     const custom = await handler(url, options);
@@ -26,17 +55,30 @@ function setup(handler, role = profile.role) {
 }
 
 function open(path = "/moderator/review") {
-  return render(<StrictMode><MemoryRouter initialEntries={[path]}><App /></MemoryRouter></StrictMode>);
+  return render(
+    <StrictMode>
+      <MemoryRouter initialEntries={[path]}>
+        <App />
+      </MemoryRouter>
+    </StrictMode>,
+  );
 }
 
 const detail = `/api/moderation/traces/${trace().id}`;
 const decisionPath = `${detail}/decision`;
-const decisionButtons = () => ["Approve & publish", "Request revision", "Reject"].map((name) => screen.getByRole("button", { name }));
+const decisionButtons = () =>
+  ["Approve & publish", "Request revision", "Reject"].map((name) => screen.getByRole("button", { name }));
 
 it("keeps deleted pending Traces readable with their history and no decision or photo controls", async () => {
   const calls = setup((url) => {
-    if (url === detail) return response(trace({ deleted_at: "2026-11-02T00:00:00Z", trace_media: [{ id: "deleted-photo", mime_type: "image/png" }] }));
-    if (url.startsWith(`${detail}/reviews?`)) return response([{ id: "review", to_state: "revision_requested", reason: "Previous review", created_at: "2026-10-01T00:00:00Z" }]);
+    if (url === detail)
+      return response(
+        trace({ deleted_at: "2026-11-02T00:00:00Z", trace_media: [{ id: "deleted-photo", mime_type: "image/png" }] }),
+      );
+    if (url.startsWith(`${detail}/reviews?`))
+      return response([
+        { id: "review", to_state: "revision_requested", reason: "Previous review", created_at: "2026-10-01T00:00:00Z" },
+      ]);
   });
   open(`/moderator/review/${trace().id}`);
   await screen.findByText("Deleted by the author.");
@@ -49,17 +91,37 @@ it("keeps deleted pending Traces readable with their history and no decision or 
 it("loads the live queue, reviews photos, approves and refreshes queue and history", async () => {
   let reviewed = false;
   const photo = { id: "photo-id", mime_type: "image/png", sort_order: 0 };
-  const calls = setup((url, options) => {
+  const calls = setup((url) => {
     if (url.startsWith("/api/moderation/traces?")) return response(reviewed ? [] : [trace()]);
-    if (url === detail) return response(trace({ trace_media: [photo], status: reviewed ? "approved" : "pending", version: reviewed ? 4 : 3 }));
+    if (url === detail)
+      return response(
+        trace({ trace_media: [photo], status: reviewed ? "approved" : "pending", version: reviewed ? 4 : 3 }),
+      );
     if (url === "/api/media/photo-id/url") return response({ url: "https://project.supabase.co/photo.png" });
-    if (url === decisionPath) { reviewed = true; return response(trace({ status: "approved", version: 4 })); }
-    if (url.startsWith("/api/moderation/history?")) return response([{ id: "audit", trace_id: trace().id, trace: { title: "Saved seagrass survey" }, actor: { display_name: "Actual Reviewer" }, action: "review_trace", to_state: "approved", reason: "Verified evidence", created_at: "2026-09-24T12:00:00Z" }]);
+    if (url === decisionPath) {
+      reviewed = true;
+      return response(trace({ status: "approved", version: 4 }));
+    }
+    if (url.startsWith("/api/moderation/history?"))
+      return response([
+        {
+          id: "audit",
+          trace_id: trace().id,
+          trace: { title: "Saved seagrass survey" },
+          actor: { display_name: "Actual Reviewer" },
+          action: "review_trace",
+          to_state: "approved",
+          reason: "Verified evidence",
+          created_at: "2026-09-24T12:00:00Z",
+        },
+      ]);
   });
   const view = open();
   // The first Trace in the queue opens on its own beside the list.
   await screen.findByAltText("Saved seagrass survey, photo 1");
-  expect(screen.getByRole("link", { name: "Saved seagrass survey" }).getAttribute("href")).toBe(`/moderator/review/${trace().id}`);
+  expect(screen.getByRole("link", { name: "Saved seagrass survey" }).getAttribute("href")).toBe(
+    `/moderator/review/${trace().id}`,
+  );
   expect(screen.queryByRole("button", { name: "Upload photo" })).toBeNull();
   fireEvent.change(screen.getByLabelText(/Feedback/), { target: { value: "Verified evidence" } });
   fireEvent.click(screen.getByRole("button", { name: "Approve & publish" }));
@@ -80,8 +142,17 @@ it("loads the live queue, reviews photos, approves and refreshes queue and histo
   await screen.findByText("This Trace is not awaiting a decision.");
 });
 
-it.each([["Request revision", "revision_requested"], ["Reject", "rejected"]])("requires feedback and persists %s using the reviewed version", async (button, decision) => {
-  const calls = setup((url) => url === detail ? response(trace()) : url === decisionPath ? response(trace({ status: decision, version: 4 })) : undefined);
+it.each([
+  ["Request revision", "revision_requested"],
+  ["Reject", "rejected"],
+])("requires feedback and persists %s using the reviewed version", async (button, decision) => {
+  const calls = setup((url) =>
+    url === detail
+      ? response(trace())
+      : url === decisionPath
+        ? response(trace({ status: decision, version: 4 }))
+        : undefined,
+  );
   open(`/moderator/review/${trace().id}`);
   fireEvent.click(await screen.findByRole("button", { name: button }));
   expect((await screen.findByRole("alert")).textContent).toMatch(/Enter feedback/);
@@ -95,11 +166,15 @@ it.each([["Request revision", "revision_requested"], ["Reject", "rejected"]])("r
     fireEvent.click(screen.getByRole("button", { name: "Reject this Trace" }));
   }
   await screen.findByText(/Decision saved:/);
-  expect(JSON.parse(calls.mock.calls.find(([url]) => url === decisionPath)[1].body)).toEqual({ version: 3, decision, reason: "Explain the location" });
+  expect(JSON.parse(calls.mock.calls.find(([url]) => url === decisionPath)[1].body)).toEqual({
+    version: 3,
+    decision,
+    reason: "Explain the location",
+  });
 });
 
 it("blocks self-review and never posts a decision", async () => {
-  const calls = setup((url) => url === detail ? response(trace({ author_id: profile.id })) : undefined);
+  const calls = setup((url) => (url === detail ? response(trace({ author_id: profile.id })) : undefined));
   open(`/moderator/review/${trace().id}`);
   expect((await screen.findByRole("alert")).textContent).toMatch(/cannot review your own/);
   expect(screen.queryByRole("button", { name: "Approve & publish" })).toBeNull();
@@ -108,7 +183,7 @@ it("blocks self-review and never posts a decision", async () => {
 
 it.each([409, 502])("does not replay a conflicting or uncertain decision (%s)", async (status) => {
   let saved = trace();
-  const calls = setup((url) => url === detail ? response(saved) : url === decisionPath ? failure(status) : undefined);
+  const calls = setup((url) => (url === detail ? response(saved) : url === decisionPath ? failure(status) : undefined));
   open(`/moderator/review/${trace().id}`);
   fireEvent.click(await screen.findByRole("button", { name: "Approve & publish" }));
   await screen.findByRole("alert");
@@ -121,8 +196,10 @@ it.each([409, 502])("does not replay a conflicting or uncertain decision (%s)", 
 
 it("prevents double decisions while a request is pending", async () => {
   let finish;
-  const pending = new Promise((resolve) => { finish = resolve; });
-  const calls = setup((url) => url === detail ? response(trace()) : url === decisionPath ? pending : undefined);
+  const pending = new Promise((resolve) => {
+    finish = resolve;
+  });
+  const calls = setup((url) => (url === detail ? response(trace()) : url === decisionPath ? pending : undefined));
   open(`/moderator/review/${trace().id}`);
   const approve = await screen.findByRole("button", { name: "Approve & publish" });
   fireEvent.click(approve);
@@ -135,7 +212,13 @@ it("prevents double decisions while a request is pending", async () => {
 
 it("loads and paginates the queue without falling back to demo records after errors", async () => {
   let works = false;
-  const calls = setup((url) => url.startsWith("/api/moderation/traces?") ? works ? response(Array.from({ length: 6 }, (_, i) => trace({ id: `row-${i}`, title: `Pending ${i}` }))) : failure() : undefined);
+  const calls = setup((url) =>
+    url.startsWith("/api/moderation/traces?")
+      ? works
+        ? response(Array.from({ length: 6 }, (_, i) => trace({ id: `row-${i}`, title: `Pending ${i}` })))
+        : failure()
+      : undefined,
+  );
   open();
   await screen.findByRole("alert");
   expect(screen.queryByText("Saved seagrass survey")).toBeNull();
@@ -143,11 +226,15 @@ it("loads and paginates the queue without falling back to demo records after err
   fireEvent.click(screen.getByRole("button", { name: "Try again" }));
   await screen.findByText("Pending 0");
   fireEvent.click(screen.getByRole("button", { name: "Next page" }));
-  await waitFor(() => expect(calls.mock.calls.some(([url]) => url === "/api/moderation/traces?status=pending&limit=6&offset=6")).toBe(true));
+  await waitFor(() =>
+    expect(calls.mock.calls.some(([url]) => url === "/api/moderation/traces?status=pending&limit=6&offset=6")).toBe(
+      true,
+    ),
+  );
 });
 
 it("does not expose a decision UI for an unavailable direct-link record", async () => {
-  setup((url) => url === detail ? failure(404) : undefined);
+  setup((url) => (url === detail ? failure(404) : undefined));
   open(`/moderator/review/${trace().id}`);
   expect((await screen.findByRole("alert")).textContent).toMatch(/could not be found/);
   expect(screen.queryByRole("button", { name: "Approve & publish" })).toBeNull();
@@ -155,8 +242,10 @@ it("does not expose a decision UI for an unavailable direct-link record", async 
 
 it("discards a decision response after logout", async () => {
   let finish;
-  const pending = new Promise((resolve) => { finish = resolve; });
-  setup((url) => url === detail ? response(trace()) : url === decisionPath ? pending : undefined);
+  const pending = new Promise((resolve) => {
+    finish = resolve;
+  });
+  setup((url) => (url === detail ? response(trace()) : url === decisionPath ? pending : undefined));
   open(`/moderator/review/${trace().id}`);
   fireEvent.click(await screen.findByRole("button", { name: "Approve & publish" }));
   fireEvent.click(screen.getByRole("button", { name: "Log out" }));
@@ -166,9 +255,14 @@ it("discards a decision response after logout", async () => {
 });
 
 it("allows an admin to open the same live review workflow", async () => {
-  setup((url) => url === detail ? response(trace()) : undefined);
+  setup((url) => (url === detail ? response(trace()) : undefined));
   const fetch = globalThis.fetch;
-  vi.stubGlobal("fetch", vi.fn((url, options) => url === "/api/auth/me" ? Promise.resolve(response({ ...profile, role: "admin" })) : fetch(url, options)));
+  vi.stubGlobal(
+    "fetch",
+    vi.fn((url, options) =>
+      url === "/api/auth/me" ? Promise.resolve(response({ ...profile, role: "admin" })) : fetch(url, options),
+    ),
+  );
   open(`/admin/review/${trace().id}`);
   expect(await screen.findByRole("button", { name: "Approve & publish" })).toBeTruthy();
   expect(screen.getByRole("link", { name: "Moderation history" }).getAttribute("href")).toBe("/admin/review/history");
@@ -177,7 +271,12 @@ it("allows an admin to open the same live review workflow", async () => {
 it("redirects members away from staff review routes", async () => {
   const calls = setup(() => undefined);
   const fetch = globalThis.fetch;
-  vi.stubGlobal("fetch", vi.fn((url, options) => url === "/api/auth/me" ? Promise.resolve(response({ ...profile, role: "user" })) : fetch(url, options)));
+  vi.stubGlobal(
+    "fetch",
+    vi.fn((url, options) =>
+      url === "/api/auth/me" ? Promise.resolve(response({ ...profile, role: "user" })) : fetch(url, options),
+    ),
+  );
   open(`/moderator/review/${trace().id}`);
   await screen.findByRole("link", { name: "Contributions" });
   expect(calls.mock.calls.some(([url]) => url.startsWith("/api/moderation/"))).toBe(false);
@@ -185,14 +284,23 @@ it("redirects members away from staff review routes", async () => {
 });
 
 it("shows who made each previous Trace decision to staff", async () => {
- setup(url => {
-  if (url === detail) return response(trace());
-  if (url.startsWith(`${detail}/reviews?`)) return response([{ id: "review-1", actor: { id: "reviewer", display_name: "Ana Reviewer" }, to_state: "revision_requested", reason: "Add evidence", created_at: "2026-10-09T00:00:00Z" }]);
- });
- open(`/moderator/review/${trace().id}`);
- await screen.findByText(/Reviewed by Ana Reviewer/);
- // The reason appears in the review history and, for a resubmitted Trace, in the "Last request" callout.
- expect(within(screen.getByRole("region", { name: "Review feedback" })).getByText("Add evidence")).toBeTruthy();
+  setup((url) => {
+    if (url === detail) return response(trace());
+    if (url.startsWith(`${detail}/reviews?`))
+      return response([
+        {
+          id: "review-1",
+          actor: { id: "reviewer", display_name: "Ana Reviewer" },
+          to_state: "revision_requested",
+          reason: "Add evidence",
+          created_at: "2026-10-09T00:00:00Z",
+        },
+      ]);
+  });
+  open(`/moderator/review/${trace().id}`);
+  await screen.findByText(/Reviewed by Ana Reviewer/);
+  // The reason appears in the review history and, for a resubmitted Trace, in the "Last request" callout.
+  expect(within(screen.getByRole("region", { name: "Review feedback" })).getByText("Add evidence")).toBeTruthy();
 });
 
 it("holds a Trace for an admin and stops a moderator deciding a held Trace", async () => {
@@ -208,25 +316,39 @@ it("holds a Trace for an admin and stops a moderator deciding a held Trace", asy
   fireEvent.change(within(dialog).getByLabelText(/Why does an admin/), { target: { value: "Unsure about the pin" } });
   fireEvent.click(within(dialog).getByRole("button", { name: "Hold Trace" }));
   await screen.findByText(/On hold for an admin\./);
-  expect(JSON.parse(calls.mock.calls.find(([url]) => url === holdPath)[1].body)).toEqual({ version: 3, reason: "Unsure about the pin" });
+  expect(JSON.parse(calls.mock.calls.find(([url]) => url === holdPath)[1].body)).toEqual({
+    version: 3,
+    reason: "Unsure about the pin",
+  });
   expect(screen.getByText("This Trace is on hold. Only an admin can decide it.")).toBeTruthy();
   expect(decisionButtons().every((button) => button.disabled)).toBe(true);
 });
 
 it("shows a held Trace to an admin with a way to release it", async () => {
   window.sessionStorage.clear();
-  const calls = setup((url) => url === detail ? response(trace({ hold: { reason: "Unsure about the pin", holder: { display_name: "Moderator Ana" } } })) : url === `${detail}/release-hold` ? response(trace({ version: 5 })) : undefined, "admin");
+  const calls = setup(
+    (url) =>
+      url === detail
+        ? response(trace({ hold: { reason: "Unsure about the pin", holder: { display_name: "Moderator Ana" } } }))
+        : url === `${detail}/release-hold`
+          ? response(trace({ version: 5 }))
+          : undefined,
+    "admin",
+  );
   open(`/admin/review/${trace().id}`);
   await screen.findByText(/Unsure about the pin/);
   fireEvent.click(screen.getByRole("button", { name: "Release hold" }));
   await waitFor(() => expect(screen.queryByText(/On hold for an admin\./)).toBeNull());
-  expect(calls.mock.calls.some(([url, options]) => url === `${detail}/release-hold` && options.method === "POST")).toBe(true);
+  expect(calls.mock.calls.some(([url, options]) => url === `${detail}/release-hold` && options.method === "POST")).toBe(
+    true,
+  );
 });
 
 it("warns about a precise pin and shows author history before a decision", async () => {
   setup((url) => {
     if (url === detail) return response(trace({ latitude: 9.1, longitude: 123.2, is_sensitive: false }));
-    if (url === "/api/moderation/authors/member-author/summary") return response({ traces: 4, approved: 3, needed_changes: 1, reports_against: 0 });
+    if (url === "/api/moderation/authors/member-author/summary")
+      return response({ traces: 4, approved: 3, needed_changes: 1, reports_against: 0 });
   });
   open(`/moderator/review/${trace().id}`);
   await screen.findByText(/Check the pin before approving/);
@@ -235,7 +357,7 @@ it("warns about a precise pin and shows author history before a decision", async
 });
 
 it("fills the feedback box from a quick reason", async () => {
-  setup((url) => url === detail ? response(trace()) : undefined);
+  setup((url) => (url === detail ? response(trace()) : undefined));
   open(`/moderator/review/${trace().id}`);
   fireEvent.click(await screen.findByRole("button", { name: "Photo is unclear" }));
   expect(screen.getByLabelText(/Feedback/).value).toBe("Please add a clearer photo of what you observed.");
@@ -244,7 +366,16 @@ it("fills the feedback box from a quick reason", async () => {
 it("marks a resubmitted Trace, keeps history collapsed and lights up Approve after all quick checks", async () => {
   setup((url) => {
     if (url === detail) return response(trace({ submitted_at: "2026-10-01T00:00:00Z" }));
-    if (url.startsWith(`${detail}/reviews?`)) return response([{ id: "r1", to_state: "revision_requested", reason: "Please blur the pin", actor: { display_name: "Ana" }, created_at: "2026-10-01T00:00:00Z" }]);
+    if (url.startsWith(`${detail}/reviews?`))
+      return response([
+        {
+          id: "r1",
+          to_state: "revision_requested",
+          reason: "Please blur the pin",
+          actor: { display_name: "Ana" },
+          created_at: "2026-10-01T00:00:00Z",
+        },
+      ]);
   });
   open(`/moderator/review/${trace().id}`);
   await screen.findByText("Resubmitted after changes");

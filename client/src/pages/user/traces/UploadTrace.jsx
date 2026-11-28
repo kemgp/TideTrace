@@ -8,5 +8,10 @@ export default function UploadTrace() {
   const { state, key } = useLocation();
   const point = coordinates(state?.traceLocation?.latitude, state?.traceLocation?.longitude);
   const { profile } = useApp();
-  return <TraceDraftForm key={`${profile.id}:${key}`} initialLocation={point ? { latitude: point.lat, longitude: point.lng } : null} />;
+  return (
+    <TraceDraftForm
+      key={`${profile.id}:${key}`}
+      initialLocation={point ? { latitude: point.lat, longitude: point.lng } : null}
+    />
+  );
 }

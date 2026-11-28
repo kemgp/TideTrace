@@ -5,7 +5,10 @@ export const MAX_IMPORT_CHARS = 100000;
 export const MAX_IMPORT_BYTES = 300 * 1024;
 
 export function prepareImport(text) {
-  let result = String(text ?? "").replace(/^﻿/, "").replace(/\r\n?/g, "\n");
-  if (/^# \S/m.test(result)) result = result.replace(/^(#{1,3}) (?=\S)/gm, (_, marks) => `${"#".repeat(Math.min(marks.length + 1, 3))} `);
+  let result = String(text ?? "")
+    .replace(/^\uFEFF/, "")
+    .replace(/\r\n?/g, "\n");
+  if (/^# \S/m.test(result))
+    result = result.replace(/^(#{1,3}) (?=\S)/gm, (_, marks) => `${"#".repeat(Math.min(marks.length + 1, 3))} `);
   return result.trim();
 }

@@ -9,11 +9,38 @@ const id = "50000000-0000-4000-8000-000000000001";
 const quizUrl = `/api/tides/${id}/quiz`;
 const attemptsUrl = `${quizUrl}/attempts`;
 const ok = (data) => ({ ok: true, status: 200, json: async () => ({ data }) });
-const fail = (status, code, message, details) => ({ ok: false, status, json: async () => ({ error: { code, message, ...(details ? { details } : {}) } }) });
-const lesson = { id, title: "Reading the shoreline", slug: "reading-the-shoreline", body: "Opening paragraph.", status: "published", published_at: "2026-10-01T00:00:00Z" };
-const questions = (version = 1) => Array.from({ length: 5 }, (_, i) => ({ id: `q${i + 1}`, position: i + 1, prompt: `Prompt ${i + 1} v${version}?`, options: [`A${i + 1}`, `B${i + 1}`, `C${i + 1}`, `D${i + 1}`] }));
-const open = (extra = {}) => ({ tide_id: id, version: 1, passed: false, retry_after: 0, questions: questions(), ...extra });
-const passedQuiz = () => ({ ...open({ passed: true }), questions: questions().map((q, i) => ({ ...q, correct_index: i % 4, explanation: `Because ${i + 1}.` })) });
+const fail = (status, code, message, details) => ({
+  ok: false,
+  status,
+  json: async () => ({ error: { code, message, ...(details ? { details } : {}) } }),
+});
+const lesson = {
+  id,
+  title: "Reading the shoreline",
+  slug: "reading-the-shoreline",
+  body: "Opening paragraph.",
+  status: "published",
+  published_at: "2026-10-01T00:00:00Z",
+};
+const questions = (version = 1) =>
+  Array.from({ length: 5 }, (_, i) => ({
+    id: `q${i + 1}`,
+    position: i + 1,
+    prompt: `Prompt ${i + 1} v${version}?`,
+    options: [`A${i + 1}`, `B${i + 1}`, `C${i + 1}`, `D${i + 1}`],
+  }));
+const open = (extra = {}) => ({
+  tide_id: id,
+  version: 1,
+  passed: false,
+  retry_after: 0,
+  questions: questions(),
+  ...extra,
+});
+const passedQuiz = () => ({
+  ...open({ passed: true }),
+  questions: questions().map((q, i) => ({ ...q, correct_index: i % 4, explanation: `Because ${i + 1}.` })),
+});
 
 beforeEach(() => {
   sessionStorage.clear();
@@ -21,28 +48,49 @@ beforeEach(() => {
 });
 afterEach(() => vi.unstubAllEnvs());
 
-function setup({ completed = true, quiz = () => ok(open()), attempt = () => ok({ passed: false, retry_after: 30 }), complete = () => ok({ user_id: "me", tide_id: id, completed_at: "2026-11-03T00:00:00Z" }) } = {}) {
+function setup({
+  completed = true,
+  quiz = () => ok(open()),
+  attempt = () => ok({ passed: false, retry_after: 30 }),
+  complete = () => ok({ user_id: "me", tide_id: id, completed_at: "2026-11-03T00:00:00Z" }),
+} = {}) {
   let done = completed;
-  sessionStorage.setItem(SESSION_KEY, JSON.stringify({ access_token: "access", refresh_token: "refresh", expires_at: Date.now() / 1000 + 3600 }));
+  sessionStorage.setItem(
+    SESSION_KEY,
+    JSON.stringify({ access_token: "access", refresh_token: "refresh", expires_at: Date.now() / 1000 + 3600 }),
+  );
   const calls = vi.fn(async (url, options = {}) => {
     if (url === "/api/auth/me") return ok({ id: "me", display_name: "Member", role: "user", status: "active" });
-    if (url === `/api/tides/${id}/completion`) { done = true; return complete(); }
+    if (url === `/api/tides/${id}/completion`) {
+      done = true;
+      return complete();
+    }
     if (url === `/api/tides/${id}`) return ok(lesson);
     if (url === attemptsUrl) return attempt(JSON.parse(options.body));
     if (url === quizUrl) return quiz();
-    if (url.startsWith("/api/tide-completions")) return ok(done ? [{ tide_id: id, completed_at: "2026-11-03T00:00:00Z" }] : []);
+    if (url.startsWith("/api/tide-completions"))
+      return ok(done ? [{ tide_id: id, completed_at: "2026-11-03T00:00:00Z" }] : []);
     return ok([]);
   });
   vi.stubGlobal("fetch", calls);
-  render(<MemoryRouter initialEntries={[`/user/tides/${id}`]}><App /></MemoryRouter>);
+  render(
+    <MemoryRouter initialEntries={[`/user/tides/${id}`]}>
+      <App />
+    </MemoryRouter>,
+  );
   return calls;
 }
 const asked = (calls, url) => calls.mock.calls.filter(([u]) => u === url);
 const attempts = (calls) => asked(calls, attemptsUrl).map(([, options]) => JSON.parse(options.body));
-const answerAll = (choice = 0) => { for (let n = 1; n <= 5; n++) fireEvent.click(screen.getByRole("radio", { name: `${"ABCD"[choice]}${n}` })); };
+const answerAll = (choice = 0) => {
+  for (let n = 1; n <= 5; n++) fireEvent.click(screen.getByRole("radio", { name: `${"ABCD"[choice]}${n}` }));
+};
 const quizSection = () => screen.findByRole("region", { name: "Lesson quiz" });
 // The quiz opens on an intro card; the questions appear after "Start quiz".
-const begin = async () => { fireEvent.click(await screen.findByRole("button", { name: "Start quiz" })); return quizSection(); };
+const begin = async () => {
+  fireEvent.click(await screen.findByRole("button", { name: "Start quiz" }));
+  return quizSection();
+};
 
 it("does not ask for a quiz while the flag is off", async () => {
   vi.stubEnv("VITE_ENERGY_ENABLED", "");
@@ -104,12 +152,16 @@ it("starts with the cooldown left from an earlier attempt and re-enables when it
   answerAll();
   expect(within(section).getByRole("button", { name: "Try again in 1s" }).disabled).toBe(true);
   expect(within(section).getByText("Wait a moment before the next attempt.")).toBeTruthy();
-  await waitFor(() => expect(within(section).getByRole("button", { name: "Submit answers" }).disabled).toBe(false), { timeout: 3000 });
+  await waitFor(() => expect(within(section).getByRole("button", { name: "Submit answers" }).disabled).toBe(false), {
+    timeout: 3000,
+  });
   expect(within(section).getByText("Ready to submit")).toBeTruthy();
 });
 
 it("uses the seconds the server reports when the cooldown has not ended yet", async () => {
-  setup({ attempt: () => fail(429, "QUIZ_COOLDOWN", "Wait a moment before trying the quiz again.", { retry_after: 17 }) });
+  setup({
+    attempt: () => fail(429, "QUIZ_COOLDOWN", "Wait a moment before trying the quiz again.", { retry_after: 17 }),
+  });
   const section = await begin();
   answerAll();
   fireEvent.click(within(section).getByRole("button", { name: "Submit answers" }));
@@ -121,7 +173,10 @@ it("shows the answers and the award after a pass, and keeps showing them on a la
   let passed = false;
   const calls = setup({
     quiz: () => ok(passed ? passedQuiz() : open()),
-    attempt: () => { passed = true; return ok({ passed: true, first_pass: true, awarded: true, amount: 15, retry_after: 0 }); },
+    attempt: () => {
+      passed = true;
+      return ok({ passed: true, first_pass: true, awarded: true, amount: 15, retry_after: 0 });
+    },
   });
   const section = await begin();
   answerAll();
@@ -148,7 +203,10 @@ it("asks for a reload when the quiz changed, then starts again on the new questi
   let version = 1;
   const calls = setup({
     quiz: () => ok({ ...open({ version }), questions: questions(version) }),
-    attempt: () => { version = 2; return fail(409, "STALE_VERSION", "This record changed. Reload it before retrying."); },
+    attempt: () => {
+      version = 2;
+      return fail(409, "STALE_VERSION", "This record changed. Reload it before retrying.");
+    },
   });
   const section = await begin();
   answerAll();
@@ -165,7 +223,15 @@ it("asks for a reload when the quiz changed, then starts again on the new questi
 
 it("shows other failures next to the form and lets the member try again", async () => {
   let first = true;
-  const calls = setup({ attempt: () => { if (first) { first = false; return fail(500, "UPSTREAM_ERROR", "Supabase could not complete the request."); } return ok({ passed: false, retry_after: 30 }); } });
+  const calls = setup({
+    attempt: () => {
+      if (first) {
+        first = false;
+        return fail(500, "UPSTREAM_ERROR", "Supabase could not complete the request.");
+      }
+      return ok({ passed: false, retry_after: 30 });
+    },
+  });
   const section = await begin();
   answerAll();
   fireEvent.click(within(section).getByRole("button", { name: "Submit answers" }));
@@ -178,7 +244,11 @@ it("shows other failures next to the form and lets the member try again", async 
 });
 
 it("tells the member what completing the lesson earned", async () => {
-  setup({ completed: false, quiz: () => fail(404, "NOT_FOUND", "x"), complete: () => ok({ user_id: "me", tide_id: id, completed_at: "2026-11-03T00:00:00Z", awarded: true, amount: 10 }) });
+  setup({
+    completed: false,
+    quiz: () => fail(404, "NOT_FOUND", "x"),
+    complete: () => ok({ user_id: "me", tide_id: id, completed_at: "2026-11-03T00:00:00Z", awarded: true, amount: 10 }),
+  });
   const button = await screen.findByRole("button", { name: "Mark as complete" });
   await waitFor(() => expect(button.disabled).toBe(false));
   fireEvent.click(button);
@@ -189,7 +259,9 @@ it("opens on an intro card and shows the questions only after Start quiz", async
   setup();
   const intro = await quizSection();
   expect(within(intro).getByRole("heading", { name: "Quiz: Reading the shoreline" })).toBeTruthy();
-  expect(within(intro).getByText("5 questions. Pass with 4 correct to earn 15 more Tide Energy. Retry any time.")).toBeTruthy();
+  expect(
+    within(intro).getByText("5 questions. Pass with 4 correct to earn 15 more Tide Energy. Retry any time."),
+  ).toBeTruthy();
   expect(screen.queryByRole("radio")).toBeNull();
   fireEvent.click(within(intro).getByRole("button", { name: "Start quiz" }));
   expect(await screen.findByText("Choose one answer for each question.")).toBeTruthy();
@@ -202,7 +274,9 @@ it("clears the answers after a miss so the member answers again", async () => {
   const section = await begin();
   answerAll();
   fireEvent.click(within(section).getByRole("button", { name: "Submit answers" }));
-  expect((await screen.findByRole("alert")).textContent).toBe("Not passed yet. Read the lesson again if you need to, then try again.");
+  expect((await screen.findByRole("alert")).textContent).toBe(
+    "Not passed yet. Read the lesson again if you need to, then try again.",
+  );
   expect(screen.getByRole("radio", { name: "A1" }).checked).toBe(false);
   expect(within(section).getByText("Wait a moment before the next attempt.")).toBeTruthy();
 });

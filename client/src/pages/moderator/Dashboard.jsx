@@ -22,10 +22,16 @@ export default function Dashboard() {
         eyebrow="Moderator"
         title={`Magandang umaga, ${profile?.display_name}`}
         subtitle="Review. Verify. Keep the community safe."
-        actions={<>
-          <Link className="btn banner-secondary" to="/moderator/review">Start reviewing</Link>
-          <Link className="btn banner-secondary" to="/moderator/reports">Open reported content</Link>
-        </>}
+        actions={
+          <>
+            <Link className="btn banner-secondary" to="/moderator/review">
+              Start reviewing
+            </Link>
+            <Link className="btn banner-secondary" to="/moderator/reports">
+              Open reported content
+            </Link>
+          </>
+        }
       />
       <div className="page-body mod-dashboard">
         <DashboardStats
@@ -39,13 +45,24 @@ export default function Dashboard() {
         />
         <h3 className="sec-t">Next in the queue</h3>
         <RemoteState compact {...result} />
-        {!result.loading && !result.error && (queue.length ? (
-          <div className="g3 mod-cards">
-            {queue.map((trace, index) => (
-              <TraceCard key={trace.id} trace={trace} priority={index < 3} to={`/moderator/review/${encodeURIComponent(trace.id)}`} detailPath="moderation/traces" badges={<QueueBadges trace={trace} />} />
-            ))}
-          </div>
-        ) : <EmptyState title="Queue clear. Nothing pending right now." />)}
+        {!result.loading &&
+          !result.error &&
+          (queue.length ? (
+            <div className="g3 mod-cards">
+              {queue.map((trace, index) => (
+                <TraceCard
+                  key={trace.id}
+                  trace={trace}
+                  priority={index < 3}
+                  to={`/moderator/review/${encodeURIComponent(trace.id)}`}
+                  detailPath="moderation/traces"
+                  badges={<QueueBadges trace={trace} />}
+                />
+              ))}
+            </div>
+          ) : (
+            <EmptyState title="Queue clear. Nothing pending right now." />
+          ))}
       </div>
     </>
   );

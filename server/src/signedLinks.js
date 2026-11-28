@@ -10,7 +10,12 @@ import { result } from "./errors.js";
 export const LINK_SECONDS = 3600;
 const MIN_REMAINING_MS = 15 * 60 * 1000;
 
-export function createSignedLinks({ seconds = LINK_SECONDS, minRemainingMs = MIN_REMAINING_MS, max = 5000, now = () => Date.now() } = {}) {
+export function createSignedLinks({
+  seconds = LINK_SECONDS,
+  minRemainingMs = MIN_REMAINING_MS,
+  max = 5000,
+  now = () => Date.now(),
+} = {}) {
   const entries = new Map();
   const key = (bucket, path) => `${bucket}\u0000${path}`;
 
@@ -69,6 +74,8 @@ export function createSignedLinks({ seconds = LINK_SECONDS, minRemainingMs = MIN
       const entry = entries.get(key(bucket, path));
       return entry ? remaining(entry) : 0;
     },
-    get size() { return entries.size; },
+    get size() {
+      return entries.size;
+    },
   };
 }

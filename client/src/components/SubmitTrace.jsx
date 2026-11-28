@@ -7,10 +7,23 @@ import { ApiError } from "../api/auth.js";
 import useToast from "../hooks/useToast.js";
 import { SLOW_CHANGING_MS } from "../api/readCache.js";
 
-const editable = (trace, owner) => trace.author_id === owner && ["draft", "revision_requested"].includes(trace.status) && !trace.is_hidden && !trace.deleted_at;
+const editable = (trace, owner) =>
+  trace.author_id === owner &&
+  ["draft", "revision_requested"].includes(trace.status) &&
+  !trace.is_hidden &&
+  !trace.deleted_at;
 
-
-export default function SubmitTrace({ trace, onChange, photosBlocked, hasSelectedPhoto = false, preparePhoto, operationLock, onLockedChange, onPendingChange, onValidation }) {
+export default function SubmitTrace({
+  trace,
+  onChange,
+  photosBlocked,
+  hasSelectedPhoto = false,
+  preparePhoto,
+  operationLock,
+  onLockedChange,
+  onPendingChange,
+  onValidation,
+}) {
   const { readData, writeData, profile } = useApp();
   const toast = useToast();
   const categories = useRemoteData("categories", { collection: true, maxAge: SLOW_CHANGING_MS });
@@ -21,18 +34,27 @@ export default function SubmitTrace({ trace, onChange, photosBlocked, hasSelecte
   const [error, setError] = useState("");
   const request = useRef(null);
   useEffect(() => () => request.current?.abort(), []);
-  useEffect(() => { onLockedChange(busy || blocked); }, [busy, blocked, onLockedChange]);
-  useEffect(() => { onPendingChange?.(busy); }, [busy, onPendingChange]);
+  useEffect(() => {
+    onLockedChange(busy || blocked);
+  }, [busy, blocked, onLockedChange]);
+  useEffect(() => {
+    onPendingChange?.(busy);
+  }, [busy, onPendingChange]);
   const revision = trace.status === "revision_requested";
   const ready = !categories.loading && !categories.error;
   useEffect(() => {
-    if (attempted && ready) onValidation(traceValidation(trace, categories.data || [], { hasPhoto: hasSelectedPhoto || hasAttachedPhoto(trace) }));
+    if (attempted && ready)
+      onValidation(
+        traceValidation(trace, categories.data || [], { hasPhoto: hasSelectedPhoto || hasAttachedPhoto(trace) }),
+      );
   }, [attempted, ready, trace, categories.data, onValidation, hasSelectedPhoto]);
   const run = async (reload = false) => {
     if (request.current || operationLock.current || (!reload && (blocked || photosBlocked || !ready))) return;
     if (!reload) {
       setAttempted(true);
-      const validation = traceValidation(trace, categories.data || [], { hasPhoto: hasSelectedPhoto || hasAttachedPhoto(trace) });
+      const validation = traceValidation(trace, categories.data || [], {
+        hasPhoto: hasSelectedPhoto || hasAttachedPhoto(trace),
+      });
       onValidation(validation);
       if (Object.keys(validation).length) return;
     }
@@ -46,7 +68,14 @@ export default function SubmitTrace({ trace, onChange, photosBlocked, hasSelecte
     try {
       let latest = await readData(`contributions/${encodeURIComponent(trace.id)}`, { signal: controller.signal });
       if (controller.signal.aborted) return;
-      if (latest?.id !== trace.id || latest.author_id !== profile.id || !Number.isInteger(latest.version) || latest.version < 1 || !Array.isArray(latest.trace_media)) throw new ApiError("Unable to verify the saved Trace. Reload it before submitting.", "INVALID_RESPONSE");
+      if (
+        latest?.id !== trace.id ||
+        latest.author_id !== profile.id ||
+        !Number.isInteger(latest.version) ||
+        latest.version < 1 ||
+        !Array.isArray(latest.trace_media)
+      )
+        throw new ApiError("Unable to verify the saved Trace. Reload it before submitting.", "INVALID_RESPONSE");
       if (reload || !editable(latest, profile.id)) {
         onChange(latest);
         setBlocked(false);
@@ -55,8 +84,11 @@ export default function SubmitTrace({ trace, onChange, photosBlocked, hasSelecte
       }
       const activeCategories = await readData("categories", { signal: controller.signal });
       if (controller.signal.aborted) return;
-      if (!Array.isArray(activeCategories)) throw new ApiError("Unable to verify the category. Try again.", "INVALID_RESPONSE");
-      const missing = traceValidation(latest, activeCategories, { hasPhoto: hasSelectedPhoto || hasAttachedPhoto(latest) });
+      if (!Array.isArray(activeCategories))
+        throw new ApiError("Unable to verify the category. Try again.", "INVALID_RESPONSE");
+      const missing = traceValidation(latest, activeCategories, {
+        hasPhoto: hasSelectedPhoto || hasAttachedPhoto(latest),
+      });
       if (Object.keys(missing).length) {
         onChange(latest);
         categories.retry();
@@ -64,7 +96,12 @@ export default function SubmitTrace({ trace, onChange, photosBlocked, hasSelecte
         return;
       }
       // Do not silently submit another tab's text edits that the member has not seen.
-      if (latest.status !== trace.status || ["title", "description", "location_name", "category_id", "latitude", "longitude", "is_sensitive"].some((field) => latest[field] !== trace[field])) {
+      if (
+        latest.status !== trace.status ||
+        ["title", "description", "location_name", "category_id", "latitude", "longitude", "is_sensitive"].some(
+          (field) => latest[field] !== trace[field],
+        )
+      ) {
         onChange(latest);
         setError("The saved details changed. Review the updated Trace, then submit again.");
         return;
@@ -73,9 +110,25 @@ export default function SubmitTrace({ trace, onChange, photosBlocked, hasSelecte
         setStage("Uploading photo…");
         const refreshed = await preparePhoto(controller.signal, latest);
         if (controller.signal.aborted) return;
-        if (refreshed?.id !== trace.id || refreshed.author_id !== profile.id || !Number.isInteger(refreshed.version) || refreshed.version < latest.version || !Array.isArray(refreshed.trace_media)) throw new ApiError("Unable to verify the Trace after uploading. Reload it before submitting.", "INVALID_RESPONSE");
+        if (
+          refreshed?.id !== trace.id ||
+          refreshed.author_id !== profile.id ||
+          !Number.isInteger(refreshed.version) ||
+          refreshed.version < latest.version ||
+          !Array.isArray(refreshed.trace_media)
+        )
+          throw new ApiError(
+            "Unable to verify the Trace after uploading. Reload it before submitting.",
+            "INVALID_RESPONSE",
+          );
         onChange(refreshed);
-        if (!editable(refreshed, profile.id) || refreshed.status !== latest.status || ["title", "description", "location_name", "category_id", "latitude", "longitude", "is_sensitive"].some((field) => refreshed[field] !== latest[field])) {
+        if (
+          !editable(refreshed, profile.id) ||
+          refreshed.status !== latest.status ||
+          ["title", "description", "location_name", "category_id", "latitude", "longitude", "is_sensitive"].some(
+            (field) => refreshed[field] !== latest[field],
+          )
+        ) {
           setError("The saved details changed during upload. Review the updated Trace before submitting again.");
           return;
         }
@@ -86,9 +139,19 @@ export default function SubmitTrace({ trace, onChange, photosBlocked, hasSelecte
       }
       setStage("Submitting for review…");
       writing = true;
-      const saved = await writeData(`traces/${encodeURIComponent(trace.id)}/submit`, { method: "POST", body: { version: latest.version }, signal: controller.signal });
+      const saved = await writeData(`traces/${encodeURIComponent(trace.id)}/submit`, {
+        method: "POST",
+        body: { version: latest.version },
+        signal: controller.signal,
+      });
       if (controller.signal.aborted) return;
-      if (saved?.id !== trace.id || saved.status !== "pending" || !Number.isInteger(saved.version) || saved.version <= latest.version) throw new ApiError("Submission response could not be verified.", "INVALID_RESPONSE");
+      if (
+        saved?.id !== trace.id ||
+        saved.status !== "pending" ||
+        !Number.isInteger(saved.version) ||
+        saved.version <= latest.version
+      )
+        throw new ApiError("Submission response could not be verified.", "INVALID_RESPONSE");
       onChange({ ...latest, ...saved });
       toast.success(revision ? "Trace resubmitted for review." : "Trace submitted for review.");
     } catch (failure) {
@@ -97,7 +160,10 @@ export default function SubmitTrace({ trace, onChange, photosBlocked, hasSelecte
       if (failure.status === 409) {
         setBlocked(true);
         setError("This Trace changed before submission. Reload the saved Trace and review it before trying again.");
-      } else if (writing && (failure.code === "NETWORK_ERROR" || failure.code === "INVALID_RESPONSE" || failure.status >= 500)) {
+      } else if (
+        writing &&
+        (failure.code === "NETWORK_ERROR" || failure.code === "INVALID_RESPONSE" || failure.status >= 500)
+      ) {
         setBlocked(true);
         setError("We could not confirm submission. Reload the saved Trace to check its status before trying again.");
       } else setError(failure.message);
@@ -107,13 +173,22 @@ export default function SubmitTrace({ trace, onChange, photosBlocked, hasSelecte
       if (!controller.signal.aborted) setBusy(false);
     }
   };
-  return <section aria-label="Submit Trace for review" style={{ marginTop: 24 }}>
-    <h3>{revision ? "Resubmit for review" : "Submit for review"}</h3>
-    <p className="hint">Goes to the review queue. You can’t edit it while it’s pending.</p>
-    <RemoteState compact {...categories} />
-    {photosBlocked && <p className="hint">Resolve any photo upload errors before submitting.</p>}
-    {error && <p role="alert">{error}</p>}
-    <button className="btn clay" disabled={busy || blocked || photosBlocked || !ready} onClick={() => run()}>{busy && <span className="button-spinner" aria-hidden="true" />}{busy ? stage : revision ? "Resubmit for review" : "Submit for review"}</button>
-    {blocked && <button className="btn outline" style={{ marginLeft: 8 }} disabled={busy} onClick={() => run(true)}>Reload saved Trace</button>}
-  </section>;
+  return (
+    <section aria-label="Submit Trace for review" style={{ marginTop: 24 }}>
+      <h3>{revision ? "Resubmit for review" : "Submit for review"}</h3>
+      <p className="hint">Goes to the review queue. You can’t edit it while it’s pending.</p>
+      <RemoteState compact {...categories} />
+      {photosBlocked && <p className="hint">Resolve any photo upload errors before submitting.</p>}
+      {error && <p role="alert">{error}</p>}
+      <button className="btn clay" disabled={busy || blocked || photosBlocked || !ready} onClick={() => run()}>
+        {busy && <span className="button-spinner" aria-hidden="true" />}
+        {busy ? stage : revision ? "Resubmit for review" : "Submit for review"}
+      </button>
+      {blocked && (
+        <button className="btn outline" style={{ marginLeft: 8 }} disabled={busy} onClick={() => run(true)}>
+          Reload saved Trace
+        </button>
+      )}
+    </section>
+  );
 }
