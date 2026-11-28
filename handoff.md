@@ -1,4 +1,4 @@
-# TideTrace — Handoff (updated 2026-11-29, accessibility lint merged; Dark mode switch fix on a branch)
+# TideTrace — Handoff (updated 2026-11-29, end of session: speed S1 to S4, C2 and accessibility fixes on staging; next: production release, then C3)
 
 Current state of the project, what was changed in the latest session, and what is left.
 
@@ -9,7 +9,17 @@ Current state of the project, what was changed in the latest session, and what i
 
 
 
-### 2026-11-29: Dark mode switch reachable by keyboard, `fix/dark-mode-switch`, uncommitted
+### 2026-11-29: End of session, where things stand
+
+- On `staging`, not yet on production: speed S1 to S4 (PRs #70, #72 to #75), the preflight fix (#73), C2 formatter and linter (#77), accessibility lint fixes (#78) and the Dark mode switch fix. None need a database migration.
+- Supabase usage on 29 Nov (organization, current cycle): egress 0.08 of 5 GB (2%, last cycle 7.70 GB), cached egress 0.004 GB, database 0.03 of 0.5 GB, storage 0.028 of 1 GB, log query 6.9 of 100 GB, 10 monthly active users. Well under quota, so the 7 Dec restriction should not apply; look again before 7 Dec.
+- Next, in order: release `staging` to `main` (take the production "before" numbers from the speed plan first, then smoke test); C3 (remove the mock-data layer in `AppContext.jsx`); C4 with S5 (split `App.jsx` by role, lazy loading, drop `gsap` and `framer-motion`, self-host fonts); the pre-demo checks (manual keyboard pass, real-device Safari, 200% zoom, dark mode on the energy screens, legal pages).
+- Later: Singapore region trial on staging after 7 Dec; `npm audit` (9 findings); 15 `exhaustive-deps` warnings; the React Router "blocker" log in a navigation-guard test; ESLint 10 once `eslint-plugin-jsx-a11y` supports it.
+- Checking staging from the cloud session: Vercel protects previews, and Vercel sign-in needs a passkey, which the built-in browser cannot use. A Vercel share link (`?_vercel_share=…`) made in Chrome works, then sign in to TideTrace in the pane.
+
+### 2026-11-29: Dark mode switch reachable by keyboard, merged into `staging`, checked on staging
+
+- Checked on staging after deploy (`index-ChucMFQK.css`): the checkbox is in the page (`display: block`, `opacity: 0`), found as "Dark mode", one Tab from the Data saver switch lands on it, and the drawn switch shows a 3 px navy focus ring. Also checked on staging for PR #78: the archive card photo's alt is the Trace title; the My Contributions ⋯ menu opens with Enter (focus on its first item, menu `tabindex="-1"`), closes with Escape, and focus returns to the ⋯ button.
 
 - Found while checking PR #78 on staging: the admin Dark mode switch (`pages/admin/Profile.jsx`, the only `.toggle` in the app) had `.toggle input { display: none }` in `index.css`, so the checkbox was out of the tab order and the accessibility tree; it worked by mouse only. PR #78's `aria-label` was right but had no effect. The unit test passed because jsdom applies no CSS.
 - Fix (`client/src/index.css`): the checkbox stays in the page, invisible, covering the drawn switch (`opacity: 0`, absolutely positioned over it), so Tab reaches it, screen readers announce "Dark mode, checkbox", and a click still lands on it; `.toggle input:focus-visible + span` draws the usual focus ring. Checked on staging by adding the same CSS to the tab: found by role and name, focusable, hit area 44 by 44, look unchanged.
