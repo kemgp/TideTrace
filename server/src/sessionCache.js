@@ -19,7 +19,10 @@ export function createSessionCache({ seconds = SESSION_SECONDS, max = 2000, now 
       const id = key(token);
       const entry = entries.get(id);
       if (!entry) return null;
-      if (entry.until <= now()) { entries.delete(id); return null; }
+      if (entry.until <= now()) {
+        entries.delete(id);
+        return null;
+      }
       return entry;
     },
     set(token, user, profile) {
@@ -30,8 +33,12 @@ export function createSessionCache({ seconds = SESSION_SECONDS, max = 2000, now 
       entries.set(id, { user, profile, until });
       while (entries.size > max) entries.delete(entries.keys().next().value); // the oldest goes first
     },
-    drop(token) { entries.delete(key(token)); },
-    get size() { return entries.size; },
+    drop(token) {
+      entries.delete(key(token));
+    },
+    get size() {
+      return entries.size;
+    },
   };
 }
 
@@ -41,5 +48,7 @@ export function tokenExpiry(token) {
   try {
     const exp = JSON.parse(Buffer.from(token.split(".")[1], "base64url").toString("utf8")).exp;
     return Number.isFinite(exp) ? exp * 1000 : null;
-  } catch { return null; }
+  } catch {
+    return null;
+  }
 }

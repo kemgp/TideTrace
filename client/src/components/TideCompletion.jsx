@@ -21,17 +21,27 @@ function Completion({ tideId, onCompleted }) {
   useEffect(() => () => pending.current?.abort(), []);
   const completed = saved || result.data?.some((record) => record.tide_id === tideId);
   // Lets the lesson page react once the lesson is known to be completed (for example to highlight the next lesson).
-  useEffect(() => { if (completed) onCompleted?.(); }, [completed]);
+  useEffect(() => {
+    if (completed) onCompleted?.();
+  }, [completed]);
   async function complete() {
     if (pending.current || completed) return;
     const controller = new AbortController();
     pending.current = controller;
-    setBusy(true); setError("");
+    setBusy(true);
+    setError("");
     try {
-      const record = await writeData(`tides/${encodeURIComponent(tideId)}/completion`, { method: "PUT", signal: controller.signal });
+      const record = await writeData(`tides/${encodeURIComponent(tideId)}/completion`, {
+        method: "PUT",
+        signal: controller.signal,
+      });
       if (controller.signal.aborted) return;
-      if (record?.user_id !== profile.id || record?.tide_id !== tideId || !record.completed_at) throw new Error("The saved completion could not be verified.");
-      if (record.awarded && Number(record.amount) > 0) { setEarned(Number(record.amount)); notifyEnergyChanged(); }
+      if (record?.user_id !== profile.id || record?.tide_id !== tideId || !record.completed_at)
+        throw new Error("The saved completion could not be verified.");
+      if (record.awarded && Number(record.amount) > 0) {
+        setEarned(Number(record.amount));
+        notifyEnergyChanged();
+      }
       setSaved(true);
     } catch (failure) {
       if (controller.signal.aborted || failure.code === "CANCELLED") return;
@@ -42,14 +52,26 @@ function Completion({ tideId, onCompleted }) {
       if (!controller.signal.aborted) setBusy(false);
     }
   }
-  return <section aria-label="Lesson completion" style={{ marginTop: 24 }}>
-    <RemoteState compact {...result} />
-    {error && !completed && <p role="alert">{error}</p>}
-    {completed
-      ? <p className={energyEnabled() ? "notice is-success" : undefined} role="status">{earned > 0 ? `Completed. You earned ${earned} Tide Energy.` : "Completed"}</p>
-      : <>
-        <button className="btn blue" disabled={busy || result.loading || Boolean(result.error)} onClick={complete}>{busy ? "Saving…" : "Mark as complete"}</button>
-        {energyEnabled() && <p className="hint" style={{ marginTop: 8 }}>Finishing a lesson earns 5 Tide Energy.</p>}
-      </>}
-  </section>;
+  return (
+    <section aria-label="Lesson completion" style={{ marginTop: 24 }}>
+      <RemoteState compact {...result} />
+      {error && !completed && <p role="alert">{error}</p>}
+      {completed ? (
+        <p className={energyEnabled() ? "notice is-success" : undefined} role="status">
+          {earned > 0 ? `Completed. You earned ${earned} Tide Energy.` : "Completed"}
+        </p>
+      ) : (
+        <>
+          <button className="btn blue" disabled={busy || result.loading || Boolean(result.error)} onClick={complete}>
+            {busy ? "Saving…" : "Mark as complete"}
+          </button>
+          {energyEnabled() && (
+            <p className="hint" style={{ marginTop: 8 }}>
+              Finishing a lesson earns 5 Tide Energy.
+            </p>
+          )}
+        </>
+      )}
+    </section>
+  );
 }

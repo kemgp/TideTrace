@@ -4,11 +4,18 @@ import { useApp } from "../src/context/AppContext.jsx";
 import useRemoteData from "../src/hooks/useRemoteData.js";
 vi.mock("../src/context/AppContext.jsx", () => ({ useApp: vi.fn() }));
 
-const hook = (options) => renderHook(({ path }) => useRemoteData(path, { collection: true, ...options }), { initialProps: { path: "a" } });
+const hook = (options) =>
+  renderHook(({ path }) => useRemoteData(path, { collection: true, ...options }), { initialProps: { path: "a" } });
 
 it("keeps the last list while the next request runs when keepPrevious is set", async () => {
   let finish;
-  const readData = vi.fn((path) => path === "a" ? Promise.resolve([{ id: 1 }]) : new Promise((resolve) => { finish = resolve; }));
+  const readData = vi.fn((path) =>
+    path === "a"
+      ? Promise.resolve([{ id: 1 }])
+      : new Promise((resolve) => {
+          finish = resolve;
+        }),
+  );
   useApp.mockReturnValue({ readData, profile: { id: "me" } });
   const { result, rerender } = hook({ keepPrevious: true });
   expect(result.current.loading).toBe(true);

@@ -9,7 +9,11 @@ export default function EmptyState({ title, hint, action, card = false, classNam
       <span className="empty-state__mark" aria-hidden="true" />
       <p className="empty-state__title">{title}</p>
       {hint && <p className="empty-state__hint">{hint}</p>}
-      {action && <Link className="btn outline sm" to={action.to}>{action.label}</Link>}
+      {action && (
+        <Link className="btn outline sm" to={action.to}>
+          {action.label}
+        </Link>
+      )}
     </div>
   );
 }

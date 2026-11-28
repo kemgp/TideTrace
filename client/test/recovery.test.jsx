@@ -11,7 +11,11 @@ const newPassword = "a-new-strong-password-42";
 const account = { id: "admin-id", email, display_name: "Admin", role: "admin", status: "active" };
 const session = { access_token: "recovery-access", expires_in: 3600 };
 const response = (data, status = 200) => ({ ok: status < 400, status, json: async () => ({ data }) });
-const failure = (code, message, status = 400) => ({ ok: false, status, json: async () => ({ error: { code, message } }) });
+const failure = (code, message, status = 400) => ({
+  ok: false,
+  status,
+  json: async () => ({ error: { code, message } }),
+});
 
 function mockApi(handler) {
   const calls = vi.fn(async (url, options) => {
@@ -31,7 +35,14 @@ function Location() {
 
 function open(path = "/forgot-password") {
   window.history.replaceState({}, "", path);
-  return render(<StrictMode><BrowserRouter><App /><Location /></BrowserRouter></StrictMode>);
+  return render(
+    <StrictMode>
+      <BrowserRouter>
+        <App />
+        <Location />
+      </BrowserRouter>
+    </StrictMode>,
+  );
 }
 
 function recoveryLink(extra = "") {
@@ -64,7 +75,7 @@ it("requests recovery without claiming that an account exists", async () => {
 
 it("shows request failures and allows a retry", async () => {
   let succeed = false;
-  mockApi(() => succeed ? response({}) : failure("RATE_LIMITED", "Too many requests. Please try again later.", 429));
+  mockApi(() => (succeed ? response({}) : failure("RATE_LIMITED", "Too many requests. Please try again later.", 429)));
   open();
   const user = userEvent.setup();
   await requestEmail(user);
@@ -98,7 +109,7 @@ it("blocks mismatched passwords before making an update request", async () => {
 });
 
 it("saves the new password with the recovery token then returns to login", async () => {
-  const calls = mockApi((url) => url === "/api/auth/password" ? response(null, 204) : undefined);
+  const calls = mockApi((url) => (url === "/api/auth/password" ? response(null, 204) : undefined));
   open(recoveryLink());
   const user = userEvent.setup();
   await enterPassword(user);
@@ -115,13 +126,17 @@ it("saves the new password with the recovery token then returns to login", async
 
 it("does not report success until the server confirms the update", async () => {
   let finish;
-  const pending = new Promise((resolve) => { finish = resolve; });
-  mockApi((url) => url === "/api/auth/password" ? pending : undefined);
+  const pending = new Promise((resolve) => {
+    finish = resolve;
+  });
+  mockApi((url) => (url === "/api/auth/password" ? pending : undefined));
   open(recoveryLink());
   await enterPassword(userEvent.setup());
   expect(screen.getByRole("button", { name: "Updating password…" }).disabled).toBe(true);
   expect(screen.queryByRole("heading", { name: "Password updated" })).toBeNull();
-  await act(async () => { finish(failure("WEAK_PASSWORD", "Choose a stronger password.")); });
+  await act(async () => {
+    finish(failure("WEAK_PASSWORD", "Choose a stronger password."));
+  });
   expect((await screen.findByRole("alert")).textContent).toMatch(/stronger password/);
   expect(screen.queryByRole("heading", { name: "Password updated" })).toBeNull();
   expect(screen.getByRole("button", { name: "Update password" }).disabled).toBe(false);
@@ -131,7 +146,8 @@ it("supports recovery codes and verifies their type before enabling password ent
   let valid = false;
   const calls = mockApi((url) => {
     if (url === "/api/auth/forgot-password") return response({});
-    if (url === "/api/auth/verify") return valid ? response({ session }) : failure("INVALID_VERIFICATION_CODE", "Invalid recovery code.");
+    if (url === "/api/auth/verify")
+      return valid ? response({ session }) : failure("INVALID_VERIFICATION_CODE", "Invalid recovery code.");
     if (url === "/api/auth/password") return response(null, 204);
   });
   open();
@@ -184,7 +200,7 @@ it("handles an already-expired session without sending its token", async () => {
 });
 
 it("requests a fresh link if the session expires while updating", async () => {
-  mockApi((url) => url === "/api/auth/password" ? failure("UNAUTHENTICATED", "Session expired", 401) : undefined);
+  mockApi((url) => (url === "/api/auth/password" ? failure("UNAUTHENTICATED", "Session expired", 401) : undefined));
   open(recoveryLink());
   await enterPassword(userEvent.setup());
   expect((await screen.findByRole("alert")).textContent).toMatch(/invalid or expired/);

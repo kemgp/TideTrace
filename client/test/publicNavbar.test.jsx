@@ -7,14 +7,23 @@ import PublicNavbar from "../src/components/home/PublicNavbar.jsx";
 vi.mock("../src/context/AppContext.jsx", () => ({ useApp: () => ({ role: null }) }));
 function Page() {
   const { pathname } = useLocation();
-  return <><PublicNavbar /><output data-testid="path">{pathname}</output></>;
+  return (
+    <>
+      <PublicNavbar />
+      <output data-testid="path">{pathname}</output>
+    </>
+  );
 }
 
 it("preserves public link markup across login and signup and closes the mobile menu", () => {
-  render(<MemoryRouter><Page /></MemoryRouter>);
+  render(
+    <MemoryRouter>
+      <Page />
+    </MemoryRouter>,
+  );
   const nav = screen.getByRole("navigation");
   const links = ["Our Mission", "Features", "Impact", "How it Works"];
-  const initialLinks = links.map(name => within(nav).getByRole("link", { name }));
+  const initialLinks = links.map((name) => within(nav).getByRole("link", { name }));
   const initialClass = nav.className;
   expect(initialLinks[0].getAttribute("href")).toBe("#home-mission");
   fireEvent.click(screen.getByRole("button", { name: "Open menu" }));

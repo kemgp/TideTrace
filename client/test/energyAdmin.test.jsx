@@ -8,26 +8,92 @@ import { SESSION_KEY } from "../src/api/session.js";
 beforeEach(() => {
   // jsdom does not implement the native modal's top layer or focus handling.
   Object.defineProperties(HTMLDialogElement.prototype, {
-    showModal: { configurable: true, value: function () { this.open = true; } },
-    close: { configurable: true, value: function () { this.open = false; } },
+    showModal: {
+      configurable: true,
+      value: function () {
+        this.open = true;
+      },
+    },
+    close: {
+      configurable: true,
+      value: function () {
+        this.open = false;
+      },
+    },
   });
 });
 afterEach(() => vi.unstubAllEnvs());
 
 const ledgerId = "40000000-0000-4000-8000-000000000001";
 const flagId = "50000000-0000-4000-8000-000000000001";
-const profile = { id: "current-admin", display_name: "Admin", email: "admin@example.test", status: "active", role: "admin" };
+const profile = {
+  id: "current-admin",
+  display_name: "Admin",
+  email: "admin@example.test",
+  status: "active",
+  role: "admin",
+};
 const response = (data, status = 200) => ({ ok: true, status, json: async () => ({ data }) });
-const entry = (overrides = {}) => ({ id: ledgerId, owner_id: "m1", award_type: "trace_approval", source_id: "s1", amount: 20, reverses_id: null, reason: null,
-  created_at: "2026-09-24T12:00:00Z", source_type: "trace", title: "Reef survey", source_deleted: false, reversed: false, owner_name: "Mia Member", open_flag: true, ...overrides });
-const activity = () => ({ active: true, totals: { open_flags: 1, awards: 3, energy_issued: 45, reversals: 0 },
-  open_flags: [{ id: flagId, ledger_id: ledgerId, reason: "Photo reused", created_at: "2026-09-25T12:00:00Z", title: "Reef survey", owner_name: "Mia Member", flagged_by_name: "Max Mod", amount: 20 }],
-  awards: [entry()] });
-const detail = (overrides = {}) => ({ ...entry(), reversal: null, flags: [{ id: flagId, status: "open", reason: "Photo reused", created_at: "2026-09-25T12:00:00Z", flagged_by_name: "Max Mod" }], audit: [], ...overrides });
+const entry = (overrides = {}) => ({
+  id: ledgerId,
+  owner_id: "m1",
+  award_type: "trace_approval",
+  source_id: "s1",
+  amount: 20,
+  reverses_id: null,
+  reason: null,
+  created_at: "2026-09-24T12:00:00Z",
+  source_type: "trace",
+  title: "Reef survey",
+  source_deleted: false,
+  reversed: false,
+  owner_name: "Mia Member",
+  open_flag: true,
+  ...overrides,
+});
+const activity = () => ({
+  active: true,
+  totals: { open_flags: 1, awards: 3, energy_issued: 45, reversals: 0 },
+  open_flags: [
+    {
+      id: flagId,
+      ledger_id: ledgerId,
+      reason: "Photo reused",
+      created_at: "2026-09-25T12:00:00Z",
+      title: "Reef survey",
+      owner_name: "Mia Member",
+      flagged_by_name: "Max Mod",
+      amount: 20,
+    },
+  ],
+  awards: [entry()],
+});
+const detail = (overrides = {}) => ({
+  ...entry(),
+  reversal: null,
+  flags: [
+    {
+      id: flagId,
+      status: "open",
+      reason: "Photo reused",
+      created_at: "2026-09-25T12:00:00Z",
+      flagged_by_name: "Max Mod",
+    },
+  ],
+  audit: [],
+  ...overrides,
+});
 
 function setup(handler, { flag = true } = {}) {
   if (flag) vi.stubEnv("VITE_ENERGY_ENABLED", "true");
-  window.sessionStorage.setItem(SESSION_KEY, JSON.stringify({ access_token: "live-access", refresh_token: "refresh", expires_at: Math.floor(Date.now() / 1000) + 3600 }));
+  window.sessionStorage.setItem(
+    SESSION_KEY,
+    JSON.stringify({
+      access_token: "live-access",
+      refresh_token: "refresh",
+      expires_at: Math.floor(Date.now() / 1000) + 3600,
+    }),
+  );
   const calls = vi.fn(async (url, options) => {
     if (url === "/api/auth/me") return response(profile);
     return (await handler(url, options)) || response([]);
@@ -35,10 +101,17 @@ function setup(handler, { flag = true } = {}) {
   vi.stubGlobal("fetch", calls);
   return calls;
 }
-const open = (path) => render(<StrictMode><MemoryRouter initialEntries={[path]}><App /></MemoryRouter></StrictMode>);
+const open = (path) =>
+  render(
+    <StrictMode>
+      <MemoryRouter initialEntries={[path]}>
+        <App />
+      </MemoryRouter>
+    </StrictMode>,
+  );
 
 it("lists totals, open flags and awards, and links to the case", async () => {
-  setup((url) => url.startsWith("/api/admin/energy/activity") ? response(activity()) : undefined);
+  setup((url) => (url.startsWith("/api/admin/energy/activity") ? response(activity()) : undefined));
   open("/admin/energy");
   expect(await screen.findByRole("heading", { name: "Energy activity" })).toBeTruthy();
   expect(await screen.findByRole("link", { name: "Review flag: Reef survey" })).toBeTruthy();
@@ -48,7 +121,7 @@ it("lists totals, open flags and awards, and links to the case", async () => {
 });
 
 it("filters awards by source type", async () => {
-  const calls = setup((url) => url.startsWith("/api/admin/energy/activity") ? response(activity()) : undefined);
+  const calls = setup((url) => (url.startsWith("/api/admin/energy/activity") ? response(activity()) : undefined));
   open("/admin/energy");
   fireEvent.click(await screen.findByRole("button", { name: "Quizzes" }));
   await waitFor(() => expect(calls.mock.calls.some(([url]) => url.includes("kind=quiz"))).toBe(true));
@@ -94,9 +167,15 @@ it("asks for confirmation before reversing an award", async () => {
 });
 
 it("locks a reversed award and notes a deleted source", async () => {
-  setup((url) => url.startsWith("/api/admin/energy/awards/") ? response(detail({ reversed: true, source_deleted: true, flags: [] })) : undefined);
+  setup((url) =>
+    url.startsWith("/api/admin/energy/awards/")
+      ? response(detail({ reversed: true, source_deleted: true, flags: [] }))
+      : undefined,
+  );
   open(`/admin/energy/awards/${ledgerId}`);
-  expect(await screen.findByText("A reversed award cannot be reversed again or earned again for this source.")).toBeTruthy();
+  expect(
+    await screen.findByText("A reversed award cannot be reversed again or earned again for this source."),
+  ).toBeTruthy();
   expect(screen.getByText(/was deleted by its author/)).toBeTruthy();
   expect(screen.queryByRole("button", { name: "Save decision" })).toBeNull();
 });

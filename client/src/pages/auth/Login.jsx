@@ -30,28 +30,63 @@ export default function Login() {
         setVerificationEmail(email.trim());
         setPassword("");
       }
-    } finally { setBusy(false); }
+    } finally {
+      setBusy(false);
+    }
   }
 
   if (role) return <Navigate to={ROLE_HOME[role]} replace />;
-  if (verificationEmail) return <div className="auth-wrap"><div className="auth-card">
-    <VerificationCode email={verificationEmail} initiallySent={false}
-      onVerify={async (token) => {
-        const nextRole = await verifySignup(verificationEmail, token);
-        showToast("Email verified. Welcome!");
-        navigate(ROLE_HOME[nextRole], { replace: true });
-      }}
-      onBack={() => { setVerificationEmail(""); setError(""); }}
-      onResend={() => resendConfirmation(verificationEmail)} />
-  </div></div>;
+  if (verificationEmail)
+    return (
+      <div className="auth-wrap">
+        <div className="auth-card">
+          <VerificationCode
+            email={verificationEmail}
+            initiallySent={false}
+            onVerify={async (token) => {
+              const nextRole = await verifySignup(verificationEmail, token);
+              showToast("Email verified. Welcome!");
+              navigate(ROLE_HOME[nextRole], { replace: true });
+            }}
+            onBack={() => {
+              setVerificationEmail("");
+              setError("");
+            }}
+            onResend={() => resendConfirmation(verificationEmail)}
+          />
+        </div>
+      </div>
+    );
 
-  return <AuthLayout title="Welcome to TideTrace" tab="login">
-    <form onSubmit={submit} aria-busy={busy}>
-      {error && <div className="err show" role="alert">{error}</div>}
-      <EmailField id="login-email" value={email} busy={busy} placeholder="Email address" onChange={(event) => setEmail(event.target.value)} />
-      <PasswordField id="login-password" value={password} busy={busy} placeholder="Password" onChange={(event) => setPassword(event.target.value)}/>
-      <div className="auth-forgot"><Link to="/forgot-password">Forgot password?</Link></div>
-      <button className="btn blue" style={{ width: "100%" }} type="submit" disabled={busy}>{busy ? "Signing in…" : "Log in"}</button>
-    </form>
-  </AuthLayout>;
+  return (
+    <AuthLayout title="Welcome to TideTrace" tab="login">
+      <form onSubmit={submit} aria-busy={busy}>
+        {error && (
+          <div className="err show" role="alert">
+            {error}
+          </div>
+        )}
+        <EmailField
+          id="login-email"
+          value={email}
+          busy={busy}
+          placeholder="Email address"
+          onChange={(event) => setEmail(event.target.value)}
+        />
+        <PasswordField
+          id="login-password"
+          value={password}
+          busy={busy}
+          placeholder="Password"
+          onChange={(event) => setPassword(event.target.value)}
+        />
+        <div className="auth-forgot">
+          <Link to="/forgot-password">Forgot password?</Link>
+        </div>
+        <button className="btn blue" style={{ width: "100%" }} type="submit" disabled={busy}>
+          {busy ? "Signing in…" : "Log in"}
+        </button>
+      </form>
+    </AuthLayout>
+  );
 }

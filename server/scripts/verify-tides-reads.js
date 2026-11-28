@@ -4,7 +4,9 @@ import { readConfig } from "../src/config.js";
 
 // Read-only: no sessions, lessons, emails, or publication changes are created.
 let server;
-const check = (condition, message) => { if (!condition) throw new Error(message); };
+const check = (condition, message) => {
+  if (!condition) throw new Error(message);
+};
 try {
   const config = readConfig();
   check(config.configured, "Configure server/.env first.");
@@ -12,13 +14,24 @@ try {
   await once(server, "listening");
   const base = `http://127.0.0.1:${server.address().port}/api`;
   const read = async (path, status = 200, token) => {
-    const response = await fetch(`${base}/${path}`, { headers: token ? { Authorization: `Bearer ${token}` } : {}, signal: AbortSignal.timeout(20000) });
+    const response = await fetch(`${base}/${path}`, {
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+      signal: AbortSignal.timeout(20000),
+    });
     const body = await response.json();
-    check(response.status === status, `Unexpected HTTP ${response.status} from ${path.split("?")[0]}; expected ${status}.`);
+    check(
+      response.status === status,
+      `Unexpected HTTP ${response.status} from ${path.split("?")[0]}; expected ${status}.`,
+    );
     return body.data;
   };
   const published = await read("tides?limit=25&offset=0");
-  check(Array.isArray(published) && published.length <= 25 && published.every((row) => row.id && row.status === "published" && typeof row.body === "string"), "Published lesson list is invalid.");
+  check(
+    Array.isArray(published) &&
+      published.length <= 25 &&
+      published.every((row) => row.id && row.status === "published" && typeof row.body === "string"),
+    "Published lesson list is invalid.",
+  );
   console.log(`PASS: published-only Tides list (${published.length} lessons on first page).`);
   if (published.length) {
     const detail = await read(`tides/${published[0].id}`);

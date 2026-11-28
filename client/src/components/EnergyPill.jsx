@@ -26,5 +26,10 @@ export default function EnergyPill() {
   }, [retry]);
   const balance = result.data?.balance;
   if (!Number.isFinite(balance)) return null;
-  return <Link className="energy-pill" to="/user/energy" aria-label={`Tide Energy balance: ${balance}`}><AdminIcon name="bolt" size={16} />{balance}</Link>;
+  return (
+    <Link className="energy-pill" to="/user/energy" aria-label={`Tide Energy balance: ${balance}`}>
+      <AdminIcon name="bolt" size={16} />
+      {balance}
+    </Link>
+  );
 }

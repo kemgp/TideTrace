@@ -1,29 +1,22 @@
 import DataSaverPreference from "../../components/DataSaverPreference.jsx";
 import NotificationPreferences from "../../components/NotificationPreferences.jsx";
 import ProfilePhoto from "../../components/ProfilePhoto.jsx";
-import React,{useState} from "react";
-import {Link} from "react-router-dom";
+import React, { useState } from "react";
+import { Link } from "react-router-dom";
 import ProfileNameForm from "../../components/ProfileNameForm.jsx";
-import {useApp} from "../../context/AppContext.jsx";
+import { useApp } from "../../context/AppContext.jsx";
 
-export default function AdminProfile(){
+export default function AdminProfile() {
+  const { profile, darkMode, setDarkMode } = useApp();
 
-  const {
-    profile,
-    darkMode,
-    setDarkMode
-  }=useApp();
+  const [activeTab, setActiveTab] = useState("account");
 
-  const [activeTab,setActiveTab]=useState("account");
+  const name = profile?.display_name || "";
+  const email = profile?.email || "";
 
-  const name=profile?.display_name||"";
-  const email=profile?.email||"";
-
-  return(
+  return (
     <main className="settings-page">
-
       <div className="settings-container">
-
         <div className="settings-title">
           <div className="settings-heading">
             <span>SETTINGS</span>
@@ -32,16 +25,12 @@ export default function AdminProfile(){
         </div>
 
         <div className="settings-layout">
-
           {/* SIDEBAR */}
           <aside className="settings-sidebar">
-
             <button
               type="button"
-              className={`settings-menu ${
-                activeTab==="account"?"active":""
-              }`}
-              onClick={()=>setActiveTab("account")}
+              className={`settings-menu ${activeTab === "account" ? "active" : ""}`}
+              onClick={() => setActiveTab("account")}
             >
               <span>♟</span>
               Account
@@ -49,10 +38,8 @@ export default function AdminProfile(){
 
             <button
               type="button"
-              className={`settings-menu ${
-                activeTab==="basic"?"active":""
-              }`}
-              onClick={()=>setActiveTab("basic")}
+              className={`settings-menu ${activeTab === "basic" ? "active" : ""}`}
+              onClick={() => setActiveTab("basic")}
             >
               <span>👤</span>
               Basic information
@@ -60,10 +47,8 @@ export default function AdminProfile(){
 
             <button
               type="button"
-              className={`settings-menu ${
-                activeTab==="security"?"active":""
-              }`}
-              onClick={()=>setActiveTab("security")}
+              className={`settings-menu ${activeTab === "security" ? "active" : ""}`}
+              onClick={() => setActiveTab("security")}
             >
               <span>🔑</span>
               Security
@@ -71,10 +56,8 @@ export default function AdminProfile(){
 
             <button
               type="button"
-              className={`settings-menu ${
-                activeTab==="app"?"active":""
-              }`}
-              onClick={()=>setActiveTab("app")}
+              className={`settings-menu ${activeTab === "app" ? "active" : ""}`}
+              onClick={() => setActiveTab("app")}
             >
               <span>⚙</span>
               App settings
@@ -82,10 +65,8 @@ export default function AdminProfile(){
 
             <button
               type="button"
-              className={`settings-menu ${
-                activeTab==="activity"?"active":""
-              }`}
-              onClick={()=>setActiveTab("activity")}
+              className={`settings-menu ${activeTab === "activity" ? "active" : ""}`}
+              onClick={() => setActiveTab("activity")}
             >
               <span>📊</span>
               Recent activity
@@ -93,121 +74,74 @@ export default function AdminProfile(){
 
             <button
               type="button"
-              className={`settings-menu ${
-                activeTab==="actions"?"active":""
-              }`}
-              onClick={()=>setActiveTab("actions")}
+              className={`settings-menu ${activeTab === "actions" ? "active" : ""}`}
+              onClick={() => setActiveTab("actions")}
             >
               <span>⚡</span>
               Quick actions
             </button>
-
           </aside>
 
           {/* CONTENT */}
           <section className="settings-content">
-
             {/* ACCOUNT */}
-            {activeTab==="account"&&(
+            {activeTab === "account" && (
               <div>
-
                 <div className="settings-section-title">
                   <h2>Account</h2>
 
-                  <p>
-                    Account information and administrator permissions.
-                  </p>
+                  <p>Account information and administrator permissions.</p>
                 </div>
 
                 <div className="admin-account-grid">
-
                   <div className="admin-account-info">
-
                     <div className="admin-profile-card">
-
                       <ProfilePhoto />
 
-                      <h2>
-                        {name}
-                      </h2>
+                      <h2>{name}</h2>
 
+                      <span className="admin-badge">ADMIN</span>
 
-                      <span className="admin-badge">
-                        ADMIN
-                      </span>
-
-                      <p className="admin-email">
-                        {email||"Email unavailable"}
-                      </p>
+                      <p className="admin-email">{email || "Email unavailable"}</p>
 
                       <p className="admin-joined">
                         <span>▣</span>
-
                         Joined:{" "}
-
-                        {profile?.created_at
-                          ?new Date(
-                            profile.created_at
-                          ).toLocaleDateString()
-                          :"Not available"}
+                        {profile?.created_at ? new Date(profile.created_at).toLocaleDateString() : "Not available"}
                       </p>
-
                     </div>
 
                     <div className="account-detail">
-                      <span>
-                        ACCOUNT TYPE
-                      </span>
+                      <span>ACCOUNT TYPE</span>
+
+                      <strong>Admin</strong>
+                    </div>
+
+                    <div className="account-detail">
+                      <span>STATUS</span>
+
+                      <strong className="status-active">Active</strong>
+                    </div>
+
+                    <div className="account-detail">
+                      <span>LAST LOGIN</span>
+
+                      <strong>Not available</strong>
+                    </div>
+
+                    <div className="account-detail">
+                      <span>ACCOUNT CREATED</span>
 
                       <strong>
-                        Admin
+                        {profile?.created_at ? new Date(profile.created_at).toLocaleDateString() : "Not available"}
                       </strong>
                     </div>
-
-                    <div className="account-detail">
-                      <span>
-                        STATUS
-                      </span>
-
-                      <strong className="status-active">
-                        Active
-                      </strong>
-                    </div>
-
-                    <div className="account-detail">
-                      <span>
-                        LAST LOGIN
-                      </span>
-
-                      <strong>
-                        Not available
-                      </strong>
-                    </div>
-
-                    <div className="account-detail">
-                      <span>
-                        ACCOUNT CREATED
-                      </span>
-
-                      <strong>
-                        {profile?.created_at
-                          ?new Date(
-                            profile.created_at
-                          ).toLocaleDateString()
-                          :"Not available"}
-                      </strong>
-                    </div>
-
                   </div>
 
                   <div className="admin-permissions">
-
-                    <h3>
-                      Role & permissions
-                    </h3>
+                    <h3>Role & permissions</h3>
 
                     <div className="permission-list">
-
                       <div className="permission-item">
                         <span>✓</span>
                         Full access
@@ -237,248 +171,140 @@ export default function AdminProfile(){
                         <span>✓</span>
                         Trace Categories
                       </div>
-
                     </div>
-
                   </div>
-
                 </div>
-
               </div>
             )}
 
             {/* BASIC INFORMATION */}
-            {activeTab==="basic"&&(
-              <ProfileNameForm/>
-            )}
+            {activeTab === "basic" && <ProfileNameForm />}
 
             {/* SECURITY */}
-            {activeTab==="security"&&(
+            {activeTab === "security" && (
               <div className="security-section">
-
                 <div className="settings-section-title">
+                  <h2>Security</h2>
 
-                  <h2>
-                    Security
-                  </h2>
-
-                  <p>
-                    Manage your password and account security.
-                  </p>
-
+                  <p>Manage your password and account security.</p>
                 </div>
 
                 <div className="account-security-card">
-
                   <div className="account-security-content">
-
-                    <h3>
-                      Account security
-                    </h3>
+                    <h3>Account security</h3>
 
                     <p>
-                      Use an email recovery link to choose a new
-                      password for your account. Your password
-                      changes only after you complete the reset form.
+                      Use an email recovery link to choose a new password for your account. Your password changes only
+                      after you complete the reset form.
                     </p>
 
-                    <Link
-                      to="/forgot-password"
-                      className="btn blue sm"
-                    >
+                    <Link to="/forgot-password" className="btn blue sm">
                       Reset password
                     </Link>
-
                   </div>
-
                 </div>
-
               </div>
             )}
 
             {/* APP SETTINGS */}
-            {activeTab==="app"&&(
+            {activeTab === "app" && (
               <div>
-
                 <div className="settings-section-title">
+                  <h2>App settings</h2>
 
-                  <h2>
-                    App settings
-                  </h2>
-
-                  <p>
-                    Manage your application preferences and appearance.
-                  </p>
-
+                  <p>Manage your application preferences and appearance.</p>
                 </div>
 
                 <NotificationPreferences />
 
-              <DataSaverPreference />
+                <DataSaverPreference />
 
                 {/* DARK MODE */}
                 <div className="preference-box app-setting-row">
-
                   <div>
-                    <strong>
-                      Dark mode
-                    </strong>
+                    <strong>Dark mode</strong>
 
-                    <p>
-                      Switch between light and dark appearance.
-                    </p>
+                    <p>Switch between light and dark appearance.</p>
                   </div>
 
                   <label className="toggle">
-                    <input
-                      type="checkbox"
-                      checked={darkMode}
-                      onChange={()=>
-                        setDarkMode(!darkMode)
-                      }
-                    />
+                    <input type="checkbox" checked={darkMode} onChange={() => setDarkMode(!darkMode)} />
                     <span></span>
                   </label>
-
                 </div>
-
               </div>
             )}
 
             {/* RECENT ACTIVITY */}
-            {activeTab==="activity"&&(
+            {activeTab === "activity" && (
               <div>
-
                 <div className="settings-section-title">
+                  <h2>Recent activity</h2>
 
-                  <h2>
-                    Recent activity
-                  </h2>
-
-                  <p>
-                    Recent actions performed by the administrator.
-                  </p>
-
+                  <p>Recent actions performed by the administrator.</p>
                 </div>
 
                 <div className="activity-list">
-
                   <div className="activity-item">
-                    <strong>
-                      Reviewed a user trace
-                    </strong>
+                    <strong>Reviewed a user trace</strong>
 
-                    <span>
-                      Today · 9:15 AM
-                    </span>
+                    <span>Today · 9:15 AM</span>
                   </div>
 
                   <div className="activity-item">
-                    <strong>
-                      Managed moderator accounts
-                    </strong>
+                    <strong>Managed moderator accounts</strong>
 
-                    <span>
-                      Today · 8:42 AM
-                    </span>
+                    <span>Today · 8:42 AM</span>
                   </div>
 
                   <div className="activity-item">
-                    <strong>
-                      Updated trace categories
-                    </strong>
+                    <strong>Updated trace categories</strong>
 
-                    <span>
-                      Yesterday · 4:30 PM
-                    </span>
+                    <span>Yesterday · 4:30 PM</span>
                   </div>
 
                   <div className="activity-item">
-                    <strong>
-                      Viewed system logs
-                    </strong>
+                    <strong>Viewed system logs</strong>
 
-                    <span>
-                      Yesterday · 2:15 PM
-                    </span>
+                    <span>Yesterday · 2:15 PM</span>
                   </div>
-
                 </div>
-
               </div>
             )}
 
             {/* QUICK ACTIONS */}
-            {activeTab==="actions"&&(
+            {activeTab === "actions" && (
               <div>
-
                 <div className="settings-section-title">
+                  <h2>Quick actions</h2>
 
-                  <h2>
-                    Quick actions
-                  </h2>
-
-                  <p>
-                    Quick access to important administrator tools.
-                  </p>
-
+                  <p>Quick access to important administrator tools.</p>
                 </div>
 
                 <div className="quick-actions">
+                  <button type="button" disabled title="This account action is not available yet">
+                    <strong>View system logs</strong>
 
-                  <button
-                    type="button"
-                    disabled
-                    title="This account action is not available yet"
-                  >
-                    <strong>
-                      View system logs
-                    </strong>
-
-                    <span>
-                      Check recent system activity and events.
-                    </span>
+                    <span>Check recent system activity and events.</span>
                   </button>
 
-                  <button
-                    type="button"
-                    disabled
-                    title="This account action is not available yet"
-                  >
-                    <strong>
-                      Manage users
-                    </strong>
+                  <button type="button" disabled title="This account action is not available yet">
+                    <strong>Manage users</strong>
 
-                    <span>
-                      View and manage registered users.
-                    </span>
+                    <span>View and manage registered users.</span>
                   </button>
 
-                  <button
-                    type="button"
-                    disabled
-                    title="This account action is not available yet"
-                  >
-                    <strong>
-                      System settings
-                    </strong>
+                  <button type="button" disabled title="This account action is not available yet">
+                    <strong>System settings</strong>
 
-                    <span>
-                      Manage system-wide settings.
-                    </span>
+                    <span>Manage system-wide settings.</span>
                   </button>
-
                 </div>
-
               </div>
             )}
-
           </section>
-
         </div>
-
       </div>
-
     </main>
   );
 }

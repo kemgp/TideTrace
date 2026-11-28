@@ -9,17 +9,40 @@ import { PAGE_SIZE } from "../src/api/pagination.js";
 const traceId = "20000000-0000-4000-8000-000000000001";
 const ok = (data) => ({ ok: true, status: 200, json: async () => ({ data }) });
 const photo = (id, order) => ({ id, mime_type: "image/jpeg", object_path: `other/trace/${id}.jpg`, sort_order: order });
-const base = { id: traceId, title: "Coastal observation", description: "Observed plastic waste", status: "approved", author_id: "other",
-  author: { id: "other", display_name: "Other Member" }, category: { id: "c", name: "Pollution" }, location_name: "Esplanade",
-  published_at: "2026-10-24T00:00:00Z", latitude: 10.7, longitude: 122.5, trace_media: [] };
-const comment = (index) => ({ id: `c${index}`, trace_id: traceId, body: `Comment number ${index}`, author_id: "other", created_at: "2026-10-25T00:00:00Z", author: { id: "other", display_name: "Other Member" } });
+const base = {
+  id: traceId,
+  title: "Coastal observation",
+  description: "Observed plastic waste",
+  status: "approved",
+  author_id: "other",
+  author: { id: "other", display_name: "Other Member" },
+  category: { id: "c", name: "Pollution" },
+  location_name: "Esplanade",
+  published_at: "2026-10-24T00:00:00Z",
+  latitude: 10.7,
+  longitude: 122.5,
+  trace_media: [],
+};
+const comment = (index) => ({
+  id: `c${index}`,
+  trace_id: traceId,
+  body: `Comment number ${index}`,
+  author_id: "other",
+  created_at: "2026-10-25T00:00:00Z",
+  author: { id: "other", display_name: "Other Member" },
+});
 
 function setup({ trace = base, comments = () => [] } = {}) {
-  sessionStorage.setItem(SESSION_KEY, JSON.stringify({ access_token: "access", refresh_token: "refresh", expires_at: Date.now() / 1000 + 3600 }));
+  sessionStorage.setItem(
+    SESSION_KEY,
+    JSON.stringify({ access_token: "access", refresh_token: "refresh", expires_at: Date.now() / 1000 + 3600 }),
+  );
   const fetch = vi.fn(async (url) => {
-    if (url === "/api/auth/me") return ok({ id: "current-user", display_name: "Test member", status: "active", role: "user" });
+    if (url === "/api/auth/me")
+      return ok({ id: "current-user", display_name: "Test member", status: "active", role: "user" });
     if (url === `/api/traces/${traceId}`) return ok(trace);
-    if (url.startsWith(`/api/traces/${traceId}/comments?`)) return ok(comments(Number(new URL(url, "http://x").searchParams.get("offset"))));
+    if (url.startsWith(`/api/traces/${traceId}/comments?`))
+      return ok(comments(Number(new URL(url, "http://x").searchParams.get("offset"))));
     const media = url.match(/^\/api\/media\/([^/]+)\/url(?:\?size=thumb)?$/);
     if (media) return ok({ url: `https://example.test/${media[1]}.jpg`, expires_in: 60 });
     return ok([]);
@@ -27,10 +50,19 @@ function setup({ trace = base, comments = () => [] } = {}) {
   vi.stubGlobal("fetch", fetch);
   return fetch;
 }
-const open = () => render(<StrictMode><MemoryRouter initialEntries={[`/user/traces/${traceId}`]}><App /></MemoryRouter></StrictMode>);
+const open = () =>
+  render(
+    <StrictMode>
+      <MemoryRouter initialEntries={[`/user/traces/${traceId}`]}>
+        <App />
+      </MemoryRouter>
+    </StrictMode>,
+  );
 const twoPhotos = { ...base, trace_media: [photo("m1", 0), photo("m2", 1)] };
 
-beforeEach(() => { sessionStorage.clear(); });
+beforeEach(() => {
+  sessionStorage.clear();
+});
 
 it("lets a thumbnail become the main photo", async () => {
   setup({ trace: twoPhotos });
@@ -86,7 +118,10 @@ it("reports from a dialog that can be cancelled", async () => {
 
 it("shows more comments in one growing thread", async () => {
   const total = PAGE_SIZE + 1;
-  setup({ comments: (offset) => Array.from({ length: Math.min(PAGE_SIZE, total - offset) }, (_, index) => comment(offset + index)) });
+  setup({
+    comments: (offset) =>
+      Array.from({ length: Math.min(PAGE_SIZE, total - offset) }, (_, index) => comment(offset + index)),
+  });
   open();
   await screen.findByText("Comment number 0");
   expect(screen.getByText(`Comments (${PAGE_SIZE}+)`)).toBeTruthy();

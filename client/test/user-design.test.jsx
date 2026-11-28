@@ -7,16 +7,47 @@ import { SESSION_KEY } from "../src/api/session.js";
 
 const ok = (data) => ({ ok: true, status: 200, json: async () => ({ data }) });
 function setup(path) {
-  sessionStorage.setItem(SESSION_KEY, JSON.stringify({ access_token: "test-access", refresh_token: "test-refresh", expires_at: Date.now() / 1000 + 3600 }));
+  sessionStorage.setItem(
+    SESSION_KEY,
+    JSON.stringify({
+      access_token: "test-access",
+      refresh_token: "test-refresh",
+      expires_at: Date.now() / 1000 + 3600,
+    }),
+  );
   const fetcher = vi.fn(async (url) => {
-    if (url === "/api/auth/me") return ok({ id: "member", display_name: "Test Member", role: "user", status: "active" });
+    if (url === "/api/auth/me")
+      return ok({ id: "member", display_name: "Test Member", role: "user", status: "active" });
     if (url === "/api/categories") return ok([{ id: "coral", name: "Coral condition" }]);
-    if (url.startsWith("/api/traces?")) return ok([{ id: "reef", title: "Reef survey", status: "approved", category: { name: "Coral condition" }, author: { display_name: "Ana" }, location_name: "Lawis coast" }]);
-    if (url.startsWith("/api/contributions?")) return ok([{ id: "draft", title: "My coast", status: "draft", category: { name: "Coral condition" }, location_name: "Lawis coast" }]);
+    if (url.startsWith("/api/traces?"))
+      return ok([
+        {
+          id: "reef",
+          title: "Reef survey",
+          status: "approved",
+          category: { name: "Coral condition" },
+          author: { display_name: "Ana" },
+          location_name: "Lawis coast",
+        },
+      ]);
+    if (url.startsWith("/api/contributions?"))
+      return ok([
+        {
+          id: "draft",
+          title: "My coast",
+          status: "draft",
+          category: { name: "Coral condition" },
+          location_name: "Lawis coast",
+        },
+      ]);
     return ok([]);
   });
   vi.stubGlobal("fetch", fetcher);
-  render(<MemoryRouter initialEntries={[path]}><App /></MemoryRouter>);
+  render(
+    <MemoryRouter initialEntries={[path]}>
+      <App />
+    </MemoryRouter>,
+  );
   return fetcher;
 }
 
@@ -58,7 +89,9 @@ it("keeps user settings navigation and available controls functional", async () 
   expect(screen.getByLabelText("Full name").value).toBe("Test Member");
   fireEvent.click(screen.getByRole("button", { name: "Privacy" }));
   expect(screen.getByRole("heading", { name: "Privacy preferences" })).toBeTruthy();
-  expect(screen.getAllByRole("button", { name: "Preference unavailable" }).every(button => button.disabled)).toBe(true);
+  expect(screen.getAllByRole("button", { name: "Preference unavailable" }).every((button) => button.disabled)).toBe(
+    true,
+  );
   fireEvent.click(screen.getByRole("button", { name: "App settings" }));
   fireEvent.click(screen.getByRole("button", { name: "Turn on dark mode" }));
   expect(screen.getByRole("button", { name: "Turn off dark mode" }).getAttribute("aria-pressed")).toBe("true");

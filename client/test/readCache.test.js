@@ -2,7 +2,14 @@ import { beforeEach, expect, it, vi } from "vitest";
 import { clearReads, invalidateReads, peekRead, sharedRead } from "../src/api/readCache.js";
 
 beforeEach(() => clearReads());
-const later = () => { let resolve, reject; const promise = new Promise((ok, fail) => { resolve = ok; reject = fail; }); return { promise, resolve, reject }; };
+const later = () => {
+  let resolve, reject;
+  const promise = new Promise((ok, fail) => {
+    resolve = ok;
+    reject = fail;
+  });
+  return { promise, resolve, reject };
+};
 
 it("identical reads at the same time share one request, and one caller leaving does not cancel it for others", async () => {
   const pending = later();
@@ -30,9 +37,15 @@ it("reuses an answer only when it is younger than maxAge, and never keeps a fail
     expect(await sharedRead("member-a", "dashboard", load, { maxAge: 10000 })).toEqual({ total: 3 });
     vi.advanceTimersByTime(5 * 60 * 1000);
     expect(peekRead("member-a", "dashboard")).toBeUndefined();
-    await expect(sharedRead("member-a", "traces", async () => { throw new Error("down"); })).rejects.toThrow("down");
+    await expect(
+      sharedRead("member-a", "traces", async () => {
+        throw new Error("down");
+      }),
+    ).rejects.toThrow("down");
     expect(peekRead("member-a", "traces")).toBeUndefined();
-  } finally { vi.useRealTimers(); }
+  } finally {
+    vi.useRealTimers();
+  }
 });
 
 it("a save drops this account's copies, and a read already running when it happened is not kept", async () => {
@@ -58,5 +71,9 @@ it("starts the request before returning, like a plain read, so a click's request
   const read = sharedRead("member-a", "tides?progress=incomplete", load);
   expect(load).toHaveBeenCalledTimes(1);
   await read;
-  await expect(sharedRead("member-a", "broken", () => { throw new Error("sync failure"); })).rejects.toThrow("sync failure");
+  await expect(
+    sharedRead("member-a", "broken", () => {
+      throw new Error("sync failure");
+    }),
+  ).rejects.toThrow("sync failure");
 });

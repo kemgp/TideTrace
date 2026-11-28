@@ -6,9 +6,40 @@ import App from "../src/App.jsx";
 import { SESSION_KEY } from "../src/api/session.js";
 
 const ok = (data) => ({ ok: true, status: 200, json: async () => ({ data }) });
-const fail = (status = 500) => ({ ok: false, status, json: async () => ({ error: { code: "SERVER_ERROR", message: "Something went wrong." } }) });
-const totals = { id: "me", role: "user", as_of: "2026-11-03T01:00:00Z", member_since: "2026-08-10T00:00:00Z", traces: 5, active_traces: 5, drafts: 0, pending: 1, approved: 2, needs_revision: 0, comments_posted: 0, tides_finished: 0 };
-const entry = (id, extra = {}) => ({ id, owner_id: "me", award_type: "trace_approval", source_id: `s${id}`, amount: 20, reverses_id: null, reason: null, created_at: "2026-11-05T12:00:00Z", source_type: "trace_approval", title: `Source ${id}`, source_deleted: false, reversed: false, ...extra });
+const fail = (status = 500) => ({
+  ok: false,
+  status,
+  json: async () => ({ error: { code: "SERVER_ERROR", message: "Something went wrong." } }),
+});
+const totals = {
+  id: "me",
+  role: "user",
+  as_of: "2026-11-03T01:00:00Z",
+  member_since: "2026-08-10T00:00:00Z",
+  traces: 5,
+  active_traces: 5,
+  drafts: 0,
+  pending: 1,
+  approved: 2,
+  needs_revision: 0,
+  comments_posted: 0,
+  tides_finished: 0,
+};
+const entry = (id, extra = {}) => ({
+  id,
+  owner_id: "me",
+  award_type: "trace_approval",
+  source_id: `s${id}`,
+  amount: 20,
+  reverses_id: null,
+  reason: null,
+  created_at: "2026-11-05T12:00:00Z",
+  source_type: "trace_approval",
+  title: `Source ${id}`,
+  source_deleted: false,
+  reversed: false,
+  ...extra,
+});
 const page = (items, extra = {}) => ({ balance: 40, active: true, items, ...extra });
 const readyCard = { state: "ready", tide_id: "t1", title: "Understanding Tides", active: true, earned: 0 };
 
@@ -19,10 +50,19 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllEnvs());
 
 // `energy` answers every ledger read; `ready` answers the dashboard card. Each is a function of the request URL.
-function setup({ path = "/user/energy", energy = () => ok(page([])), ready = () => ok({ state: "none" }), notes = () => [] } = {}) {
-  sessionStorage.setItem(SESSION_KEY, JSON.stringify({ access_token: "access", refresh_token: "refresh", expires_at: Date.now() / 1000 + 3600 }));
+function setup({
+  path = "/user/energy",
+  energy = () => ok(page([])),
+  ready = () => ok({ state: "none" }),
+  notes = () => [],
+} = {}) {
+  sessionStorage.setItem(
+    SESSION_KEY,
+    JSON.stringify({ access_token: "access", refresh_token: "refresh", expires_at: Date.now() / 1000 + 3600 }),
+  );
   const fetch = vi.fn(async (url) => {
-    if (url === "/api/auth/me") return ok({ id: "me", display_name: "Member", role: "user", status: "active", data_saver: true });
+    if (url === "/api/auth/me")
+      return ok({ id: "me", display_name: "Member", role: "user", status: "active", data_saver: true });
     if (url === "/api/dashboard") return ok(totals);
     if (url === "/api/energy/quiz-ready") return ready(url);
     if (url.startsWith("/api/energy?")) return energy(url);
@@ -31,7 +71,11 @@ function setup({ path = "/user/energy", energy = () => ok(page([])), ready = () 
     return ok([]);
   });
   vi.stubGlobal("fetch", fetch);
-  render(<MemoryRouter initialEntries={[path]}><App /></MemoryRouter>);
+  render(
+    <MemoryRouter initialEntries={[path]}>
+      <App />
+    </MemoryRouter>,
+  );
   return fetch;
 }
 const energyCalls = (fetch) => fetch.mock.calls.map(([url]) => url).filter((url) => url.startsWith("/api/energy"));
@@ -110,14 +154,22 @@ it("shows the balance, how energy is earned and disabled reward previews", async
   expect(within(earn).getByText("+20")).toBeTruthy();
   expect(within(earn).getByText("+5")).toBeTruthy();
   expect(within(earn).getByText("+15")).toBeTruthy();
-  const redeem = within(screen.getByRole("region", { name: "Reward previews" })).getAllByRole("button", { name: "Redeem" });
+  const redeem = within(screen.getByRole("region", { name: "Reward previews" })).getAllByRole("button", {
+    name: "Redeem",
+  });
   expect(redeem).toHaveLength(4);
   redeem.forEach((button) => expect(button.disabled).toBe(true));
 });
 
 it("lists the history with labels, signs, dates and the reversal reason", async () => {
   const items = [
-    entry("1", { amount: -20, reverses_id: "2", reason: "The photo did not match the location.", award_type: "reversal", title: "Trash found at Esplanade!" }),
+    entry("1", {
+      amount: -20,
+      reverses_id: "2",
+      reason: "The photo did not match the location.",
+      award_type: "reversal",
+      title: "Trash found at Esplanade!",
+    }),
     entry("2", { reversed: true, title: "Trash found at Esplanade!" }),
     entry("3", { award_type: "quiz_pass", amount: 15, title: "Reading the Shoreline" }),
     entry("4", { award_type: "tide_completion", amount: 5, title: "Reading the Shoreline" }),
@@ -203,7 +255,10 @@ it("says so when an admin reverses energy, and ignores notices that earned nothi
   let list = [];
   setup({ path: "/user/dashboard", notes: () => list });
   await screen.findByRole("link", { name: /Tide Energy balance/ });
-  list = [note("n3", "trace_review", 'Your Trace "Rejected": rejected. Not clear.'), note("n4", "energy_reversal", 'An admin reversed 20 Tide Energy for your Trace "X". Reason: no.')];
+  list = [
+    note("n3", "trace_review", 'Your Trace "Rejected": rejected. Not clear.'),
+    note("n4", "energy_reversal", 'An admin reversed 20 Tide Energy for your Trace "X". Reason: no.'),
+  ];
   window.dispatchEvent(new Event("focus"));
   expect(await screen.findByText("An admin reversed 20 Tide Energy.")).toBeTruthy();
   expect(screen.queryByText(/You earned/)).toBeNull();

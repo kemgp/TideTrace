@@ -11,7 +11,9 @@ export default function useMediaSource(id, { skip = false, attempt = 0, size, li
   const suppliedUrl = attempt ? "" : link?.url || "";
   // The seconds left count down between responses; only a new link should reload the photo.
   const suppliedSeconds = useRef(link?.expires_in);
-  useEffect(() => { suppliedSeconds.current = link?.expires_in; }, [link?.expires_in]);
+  useEffect(() => {
+    suppliedSeconds.current = link?.expires_in;
+  }, [link?.expires_in]);
   const [state, setState] = useState({ url: "", error: "" });
   useEffect(() => {
     setState({ url: "", error: "" });
@@ -20,14 +22,23 @@ export default function useMediaSource(id, { skip = false, attempt = 0, size, li
     const controller = new AbortController();
     let revoke = null;
     const supplied = suppliedUrl ? { url: suppliedUrl, expires_in: suppliedSeconds.current } : null;
-    loadMedia({ id, owner, size, supplied, read: readData, signal: controller.signal }).then((media) => {
-      if (controller.signal.aborted) { media.revoke?.(); return; }
-      revoke = media.revoke;
-      setState({ url: media.url, error: "" });
-    }).catch((failure) => {
-      if (!controller.signal.aborted) setState({ url: "", error: failure?.message || "No photo preview was returned." });
-    });
-    return () => { controller.abort(); revoke?.(); };
+    loadMedia({ id, owner, size, supplied, read: readData, signal: controller.signal })
+      .then((media) => {
+        if (controller.signal.aborted) {
+          media.revoke?.();
+          return;
+        }
+        revoke = media.revoke;
+        setState({ url: media.url, error: "" });
+      })
+      .catch((failure) => {
+        if (!controller.signal.aborted)
+          setState({ url: "", error: failure?.message || "No photo preview was returned." });
+      });
+    return () => {
+      controller.abort();
+      revoke?.();
+    };
   }, [id, skip, attempt, size, owner, readData, suppliedUrl]);
   return state;
 }

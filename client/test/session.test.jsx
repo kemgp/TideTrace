@@ -6,13 +6,25 @@ import { useLocation } from "react-router-dom";
 import App from "../src/App.jsx";
 import { createSessionManager, SESSION_KEY } from "../src/api/session.js";
 
-const profile = (role = "user", status = "active") => ({ id: "member-id", display_name: "Session Member", email: "member@example.test", role, status });
-const session = (remaining = 3600, suffix = "one") => ({ access_token: `access-${suffix}`, refresh_token: `refresh-${suffix}`, expires_at: Math.floor(Date.now() / 1000) + remaining });
+const profile = (role = "user", status = "active") => ({
+  id: "member-id",
+  display_name: "Session Member",
+  email: "member@example.test",
+  role,
+  status,
+});
+const session = (remaining = 3600, suffix = "one") => ({
+  access_token: `access-${suffix}`,
+  refresh_token: `refresh-${suffix}`,
+  expires_at: Math.floor(Date.now() / 1000) + remaining,
+});
 const response = (data, status = 200) => ({ ok: status < 400, status, json: async () => ({ data }) });
 const failure = (code, status) => ({ ok: false, status, json: async () => ({ error: { code, message: code } }) });
 const saves = (value, storage = window.sessionStorage) => storage.setItem(SESSION_KEY, JSON.stringify(value));
 const stops = [];
-afterEach(() => { stops.splice(0).forEach((stop) => stop()); });
+afterEach(() => {
+  stops.splice(0).forEach((stop) => stop());
+});
 
 function api(handler = () => undefined) {
   const mock = vi.fn(async (url, options) => {
@@ -39,9 +51,18 @@ function sharedLocks() {
   return request;
 }
 
-function Location() { return <output data-testid="route">{useLocation().pathname}</output>; }
+function Location() {
+  return <output data-testid="route">{useLocation().pathname}</output>;
+}
 function open(path = "/user/contributions") {
-  return render(<StrictMode><MemoryRouter initialEntries={[path]}><App /><Location /></MemoryRouter></StrictMode>);
+  return render(
+    <StrictMode>
+      <MemoryRouter initialEntries={[path]}>
+        <App />
+        <Location />
+      </MemoryRouter>
+    </StrictMode>,
+  );
 }
 
 async function expectRestoredMember() {
@@ -60,10 +81,14 @@ async function expectAccountIdentity() {
 it("restores a protected deep link on reload without redirecting to login", async () => {
   saves(session());
   let finish;
-  const pending = new Promise((resolve) => { finish = resolve; });
-  const calls = api((url) => url === "/api/auth/me" ? pending : undefined);
+  const pending = new Promise((resolve) => {
+    finish = resolve;
+  });
+  const calls = api((url) => (url === "/api/auth/me" ? pending : undefined));
   const view = open();
-  expect(screen.getByRole("status", { name: "Restoring your session" }).textContent).toContain("Restoring your session…");
+  expect(screen.getByRole("status", { name: "Restoring your session" }).textContent).toContain(
+    "Restoring your session…",
+  );
   expect(screen.getByTestId("route").textContent).toBe("/user/contributions");
   await act(async () => finish(response(profile())));
   await expectRestoredMember();
@@ -77,7 +102,7 @@ it("restores a protected deep link on reload without redirecting to login", asyn
 it("refreshes an expired saved session once and persists both rotated tokens", async () => {
   saves(session(-20));
   const rotated = session(3600, "two");
-  const calls = api((url) => url === "/api/auth/refresh" ? response({ session: rotated }) : undefined);
+  const calls = api((url) => (url === "/api/auth/refresh" ? response({ session: rotated }) : undefined));
   const manager = createSessionManager();
   await Promise.all([manager.retrySession(), manager.retrySession(), manager.retrySession()]);
   expect(calls.mock.calls.filter(([url]) => url.endsWith("/refresh"))).toHaveLength(1);
@@ -122,7 +147,12 @@ it.each(["SESSION_EXPIRED", "UNAUTHENTICATED"])("clears revoked sessions (%s)", 
   api(() => failure(code, 401));
   const manager = createSessionManager();
   await manager.retrySession();
-  expect(manager.getSnapshot()).toMatchObject({ account: null, ready: true, error: "", notice: expect.stringMatching(/session has ended/) });
+  expect(manager.getSnapshot()).toMatchObject({
+    account: null,
+    ready: true,
+    error: "",
+    notice: expect.stringMatching(/session has ended/),
+  });
   expect(window.sessionStorage.getItem(SESSION_KEY)).toBeNull();
 });
 
@@ -140,7 +170,7 @@ it("keeps saved tokens during an outage and lets the user retry on the same rout
   const saved = session();
   saves(saved);
   let offline = true;
-  api(() => offline ? failure("UPSTREAM_UNAVAILABLE", 502) : undefined);
+  api(() => (offline ? failure("UPSTREAM_UNAVAILABLE", 502) : undefined));
   open();
   expect((await screen.findByRole("alert")).textContent).toMatch(/reconnect/);
   expect(screen.getByTestId("route").textContent).toBe("/user/contributions");
@@ -173,8 +203,10 @@ it("retains rotated tokens when the subsequent profile request fails", async () 
 it("does not restore a session when logout happens during refresh", async () => {
   saves(session(-1));
   let finish;
-  const pending = new Promise((resolve) => { finish = resolve; });
-  const calls = api((url) => url.endsWith("/refresh") ? pending : undefined);
+  const pending = new Promise((resolve) => {
+    finish = resolve;
+  });
+  const calls = api((url) => (url.endsWith("/refresh") ? pending : undefined));
   const manager = createSessionManager();
   const restore = manager.retrySession();
   await waitFor(() => expect(calls).toHaveBeenCalledTimes(1));
@@ -189,7 +221,12 @@ it("does not complete a pending login after local sign-out", async () => {
   api();
   const manager = createSessionManager();
   let finish;
-  const login = manager.authenticate(() => new Promise((resolve) => { finish = resolve; }));
+  const login = manager.authenticate(
+    () =>
+      new Promise((resolve) => {
+        finish = resolve;
+      }),
+  );
   manager.clearSession();
   finish(session());
   await expect(login).rejects.toMatchObject({ code: "CANCELLED" });
@@ -200,7 +237,7 @@ it("does not complete a pending login after local sign-out", async () => {
 it("coordinates refresh across tabs and shares persistent login on supported browsers", async () => {
   const locks = sharedLocks();
   saves(session(-1), window.localStorage);
-  const calls = api((url) => url.endsWith("/refresh") ? response({ session: session(3600, "two") }) : undefined);
+  const calls = api((url) => (url.endsWith("/refresh") ? response({ session: session(3600, "two") }) : undefined));
   const first = createSessionManager();
   const second = createSessionManager();
   await Promise.all([first.retrySession(), second.retrySession()]);
@@ -215,13 +252,17 @@ it("clears other tabs on sign-out and rejects their late profile responses", asy
   sharedLocks();
   saves(session(), window.localStorage);
   let finish;
-  const pending = new Promise((resolve) => { finish = resolve; });
-  const calls = api((url) => url === "/api/auth/me" ? pending : undefined);
+  const pending = new Promise((resolve) => {
+    finish = resolve;
+  });
+  const calls = api((url) => (url === "/api/auth/me" ? pending : undefined));
   const manager = createSessionManager();
   stops.push(manager.start());
   await waitFor(() => expect(calls).toHaveBeenCalledTimes(1));
   window.localStorage.removeItem(SESSION_KEY);
-  window.dispatchEvent(new StorageEvent("storage", { key: SESSION_KEY, newValue: null, storageArea: window.localStorage }));
+  window.dispatchEvent(
+    new StorageEvent("storage", { key: SESSION_KEY, newValue: null, storageArea: window.localStorage }),
+  );
   finish(response(profile("admin")));
   await manager.retrySession();
   expect(manager.getSnapshot().account).toBeNull();
@@ -239,7 +280,9 @@ it("rejects malformed saved data without contacting the backend", async () => {
 });
 
 it("keeps login usable in memory when browser storage is blocked", async () => {
-  vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => { throw new Error("Blocked"); });
+  vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+    throw new Error("Blocked");
+  });
   api();
   const manager = createSessionManager();
   await manager.authenticate(() => session());
@@ -254,12 +297,20 @@ it("does not restore saved login over a recovery email link", async () => {
   sharedLocks();
   saves(session(), window.localStorage);
   const calls = api();
-  window.history.replaceState({}, "", "/auth/callback#access_token=recovery&refresh_token=recovery-refresh&expires_in=3600&type=recovery");
+  window.history.replaceState(
+    {},
+    "",
+    "/auth/callback#access_token=recovery&refresh_token=recovery-refresh&expires_in=3600&type=recovery",
+  );
   open("/auth/callback");
   await screen.findByLabelText("New password");
   expect(screen.queryByText(/Signed in as/)).toBeNull();
   expect(window.localStorage.getItem(SESSION_KEY)).toBeNull();
-  expect(calls.mock.calls.every(([url, options]) => url.endsWith("/me") && options.headers.Authorization === "Bearer recovery")).toBe(true);
+  expect(
+    calls.mock.calls.every(
+      ([url, options]) => url.endsWith("/me") && options.headers.Authorization === "Bearer recovery",
+    ),
+  ).toBe(true);
 });
 
 it("persists only tokens after login and rechecks the role when another tab opens", async () => {
@@ -301,7 +352,7 @@ it("hides expired accounts during an outage and recovers when the connection ret
 it("revalidates the account after waking a sleeping tab", async () => {
   vi.useFakeTimers();
   saves(session(90));
-  api((url) => url.endsWith("/refresh") ? response({ session: session(3600, "two") }) : undefined);
+  api((url) => (url.endsWith("/refresh") ? response({ session: session(3600, "two") }) : undefined));
   const manager = createSessionManager();
   stops.push(manager.start());
   await manager.retrySession();
@@ -314,7 +365,7 @@ it("revalidates the account after waking a sleeping tab", async () => {
 
 it("clears saved login even when server logout fails", async () => {
   saves(session());
-  api((url) => url.endsWith("/logout") ? failure("UPSTREAM_UNAVAILABLE", 502) : undefined);
+  api((url) => (url.endsWith("/logout") ? failure("UPSTREAM_UNAVAILABLE", 502) : undefined));
   const manager = createSessionManager();
   await manager.retrySession();
   await expect(manager.logout()).rejects.toMatchObject({ status: 502 });

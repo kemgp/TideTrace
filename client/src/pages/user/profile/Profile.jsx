@@ -15,189 +15,158 @@ const PANES = [
   {
     key: "account",
     label: "Account",
-    number: <AdminIcon name="users" size={16} />
+    number: <AdminIcon name="users" size={16} />,
   },
   {
     key: "privacy",
     label: "Privacy",
-    number: <AdminIcon name="shield" size={16} />
+    number: <AdminIcon name="shield" size={16} />,
   },
   {
     key: "app",
     label: "App settings",
-    number: <AdminIcon name="settings" size={16} />
+    number: <AdminIcon name="settings" size={16} />,
   },
   {
     key: "security",
     label: "Security",
-    number: <AdminIcon name="key" size={16} />
+    number: <AdminIcon name="key" size={16} />,
   },
   {
     key: "usage",
     label: "Usage & activity",
-    number: <AdminIcon name="chart" size={16} />
+    number: <AdminIcon name="chart" size={16} />,
   },
 ];
 
 function Toggle() {
-  return (
-    <button
-      className="tgl off"
-      disabled
-      aria-label="Preference unavailable"
-    />
-  );
+  return <button className="tgl off" disabled aria-label="Preference unavailable" />;
 }
 
 export default function Profile() {
-  const {
-    profile,
-    darkMode,
-    setDarkMode
-  } = useApp();
+  const { profile, darkMode, setDarkMode } = useApp();
 
   const [pane, setPane] = useState("account");
 
   return (
     <>
-    <PageHeader eyebrow="Settings" title="Account &amp; preferences" subtitle="Manage your profile, appearance, security, and account activity." />
-    <div className="page-body user-settings">
+      <PageHeader
+        eyebrow="Settings"
+        title="Account &amp; preferences"
+        subtitle="Manage your profile, appearance, security, and account activity."
+      />
+      <div className="page-body user-settings">
+        <div className="sgrid">
+          <Sidebar items={PANES} active={pane} onSelect={setPane} />
 
-      <div className="sgrid">
-
-        <Sidebar
-          items={PANES}
-          active={pane}
-          onSelect={setPane}
-        />
-
-        <div className="user-settings__body">
-
-          {/* ACCOUNT */}
-          {pane === "account" && (
-            <div className="card">
-
-              <div className="user-account-header">
-
-                <div><strong>
-                  {profile?.display_name}
-                </strong></div>
-
-              </div>
-
-              <ProfilePhoto />
-              <ProfileNameForm />
-
-            </div>
-          )}
-
-          {/* PRIVACY */}
-          {pane === "privacy" && (
-            <div className="card">
-              <header className="user-settings__panel-heading"><h3>Privacy preferences</h3><p>Profile and location visibility preferences.</p></header>
-              <p className="user-settings__notice" role="status">These preferences are not available yet. No changes are saved here.</p>
-
-              <div className="setrow">
-                <div>
-                  <div className="l">
-                    Public profile
-                  </div>
-
-                  <div className="s">
-                    Show my name on traces I post
+          <div className="user-settings__body">
+            {/* ACCOUNT */}
+            {pane === "account" && (
+              <div className="card">
+                <div className="user-account-header">
+                  <div>
+                    <strong>{profile?.display_name}</strong>
                   </div>
                 </div>
 
-                <Toggle />
+                <ProfilePhoto />
+                <ProfileNameForm />
               </div>
+            )}
 
-              <div className="setrow">
-                <div>
-                  <div className="l">
-                    Show my location
+            {/* PRIVACY */}
+            {pane === "privacy" && (
+              <div className="card">
+                <header className="user-settings__panel-heading">
+                  <h3>Privacy preferences</h3>
+                  <p>Profile and location visibility preferences.</p>
+                </header>
+                <p className="user-settings__notice" role="status">
+                  These preferences are not available yet. No changes are saved here.
+                </p>
+
+                <div className="setrow">
+                  <div>
+                    <div className="l">Public profile</div>
+
+                    <div className="s">Show my name on traces I post</div>
                   </div>
 
-                  <div className="s">
-                    Display my barangay on submissions
-                  </div>
+                  <Toggle />
                 </div>
 
-                <Toggle />
-              </div>
+                <div className="setrow">
+                  <div>
+                    <div className="l">Show my location</div>
 
-              <div className="setrow">
-                <div>
-                  <div className="l">
-                    Searchable by community
+                    <div className="s">Display my barangay on submissions</div>
                   </div>
 
-                  <div className="s">
-                    Neighbors can find my profile
-                  </div>
+                  <Toggle />
                 </div>
 
-                <Toggle />
-              </div>
+                <div className="setrow">
+                  <div>
+                    <div className="l">Searchable by community</div>
 
-            </div>
-          )}
-
-          {/* APP SETTINGS */}
-          {pane === "app" && (
-            <div className="card">
-              <header className="user-settings__panel-heading"><h3>App settings</h3><p>Manage your notifications and appearance.</p></header>
-
-
-              <NotificationPreferences />
-
-              <DataSaverPreference />
-
-              <div className="setrow">
-
-                <div>
-                  <div className="l">
-                    Dark mode
+                    <div className="s">Neighbors can find my profile</div>
                   </div>
 
-                  <div className="s">
-                    Switch between light and dark appearance
-                  </div>
+                  <Toggle />
                 </div>
-
-                <button
-                  type="button"
-                  className={`tgl ${darkMode ? "" : "off"}`}
-                  onClick={() => setDarkMode(!darkMode)}
-                  aria-label={
-                    darkMode
-                      ? "Turn off dark mode"
-                      : "Turn on dark mode"
-                  }
-                  aria-pressed={darkMode}
-                />
-
               </div>
+            )}
 
-            </div>
-          )}
+            {/* APP SETTINGS */}
+            {pane === "app" && (
+              <div className="card">
+                <header className="user-settings__panel-heading">
+                  <h3>App settings</h3>
+                  <p>Manage your notifications and appearance.</p>
+                </header>
 
-          {/* SECURITY */}
-          {pane === "security" && (
-            <div className="card">
-              <ProfileSecurity />
-            </div>
-          )}
+                <NotificationPreferences />
 
-          {/* USAGE */}
-          {pane === "usage" && (
-            <section className="card user-settings__usage"><header className="user-settings__panel-heading"><h3>Usage &amp; activity</h3><p>A summary of your contributions and learning progress.</p></header><UsageActivity /></section>
-          )}
+                <DataSaverPreference />
 
+                <div className="setrow">
+                  <div>
+                    <div className="l">Dark mode</div>
+
+                    <div className="s">Switch between light and dark appearance</div>
+                  </div>
+
+                  <button
+                    type="button"
+                    className={`tgl ${darkMode ? "" : "off"}`}
+                    onClick={() => setDarkMode(!darkMode)}
+                    aria-label={darkMode ? "Turn off dark mode" : "Turn on dark mode"}
+                    aria-pressed={darkMode}
+                  />
+                </div>
+              </div>
+            )}
+
+            {/* SECURITY */}
+            {pane === "security" && (
+              <div className="card">
+                <ProfileSecurity />
+              </div>
+            )}
+
+            {/* USAGE */}
+            {pane === "usage" && (
+              <section className="card user-settings__usage">
+                <header className="user-settings__panel-heading">
+                  <h3>Usage &amp; activity</h3>
+                  <p>A summary of your contributions and learning progress.</p>
+                </header>
+                <UsageActivity />
+              </section>
+            )}
+          </div>
         </div>
-
       </div>
-
-    </div>
     </>
   );
 }

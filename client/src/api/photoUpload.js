@@ -7,7 +7,8 @@ const UPLOAD_LIMIT = 8 * 1024 * 1024;
 // it when the photo was chosen. Phone photos are often several MB; the API accepts up to 8 MB.
 export async function prepareTracePhoto(file, { dataSaver = false } = {}) {
   const prepared = dataSaver ? file : await compressIfPossible(file);
-  if (prepared.size > UPLOAD_LIMIT) throw new ApiError("This photo is too large to upload. Choose a photo under 8 MB.", "PHOTO_TOO_LARGE");
+  if (prepared.size > UPLOAD_LIMIT)
+    throw new ApiError("This photo is too large to upload. Choose a photo under 8 MB.", "PHOTO_TOO_LARGE");
   return prepared;
 }
 
@@ -18,5 +19,7 @@ export async function addThumbnail(writeData, mediaId, source, signal) {
     const thumb = await compressIfPossible(source, { maxSize: 480 });
     if (thumb === source || thumb.type !== "image/webp" || signal?.aborted) return;
     await writeData(`media/${encodeURIComponent(mediaId)}/thumb`, { method: "POST", file: thumb, signal });
-  } catch { /* Cards fall back to the original photo. */ }
+  } catch {
+    /* Cards fall back to the original photo. */
+  }
 }

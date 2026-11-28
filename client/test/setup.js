@@ -15,10 +15,14 @@ beforeEach(() => {
   // distinct handles let preview tests detect revoking the wrong selection.
   let nextURL = 0;
   Object.defineProperties(browserURL, {
-    createObjectURL: { configurable: true, writable: true, value: vi.fn((blob) => {
-      if (!(blob instanceof Blob)) throw new TypeError("An object URL requires a Blob or File.");
-      return `blob:tidetrace-test-${++nextURL}`;
-    }) },
+    createObjectURL: {
+      configurable: true,
+      writable: true,
+      value: vi.fn((blob) => {
+        if (!(blob instanceof Blob)) throw new TypeError("An object URL requires a Blob or File.");
+        return `blob:tidetrace-test-${++nextURL}`;
+      }),
+    },
     revokeObjectURL: { configurable: true, writable: true, value: vi.fn() },
   });
   // Model unavailable canvas contexts, not drawing or successful encoding.

@@ -7,7 +7,8 @@ import { uuid } from "../validation.js";
 // While ENERGY_ENABLED is off every Tide Energy route answers 404 before anything else runs (before sign-in checks too),
 // so a switched-off deploy looks the same as one that never had the feature.
 export function energyGuard(config) {
-  return (req, res, next) => next(config.energyEnabled ? undefined : new HttpError(404, "NOT_FOUND", "API route not found."));
+  return (req, res, next) =>
+    next(config.energyEnabled ? undefined : new HttpError(404, "NOT_FOUND", "API route not found."));
 }
 
 // Member energy: balance and history. All numbers come from the database functions; the API never adds them up.
@@ -16,12 +17,19 @@ export function energyRoutes(gateway, config) {
   router.use(energyGuard(config));
   router.use(authenticate(gateway));
   router.get("/", async (req, res) => {
-    const input = z.object({
-      limit: z.coerce.number().int().min(1).max(50).default(20),
-      offset: z.coerce.number().int().min(0).max(100000).default(0),
-      kind: z.enum(["trace", "tide", "quiz"]).optional(),
-    }).strict().parse(req.query);
-    res.json({ data: await result(req.db.rpc("get_my_energy", { p_limit: input.limit, p_offset: input.offset, p_kind: input.kind ?? null })) });
+    const input = z
+      .object({
+        limit: z.coerce.number().int().min(1).max(50).default(20),
+        offset: z.coerce.number().int().min(0).max(100000).default(0),
+        kind: z.enum(["trace", "tide", "quiz"]).optional(),
+      })
+      .strict()
+      .parse(req.query);
+    res.json({
+      data: await result(
+        req.db.rpc("get_my_energy", { p_limit: input.limit, p_offset: input.offset, p_kind: input.kind ?? null }),
+      ),
+    });
   });
   // Dashboard card: the lesson that has a quiz waiting, or a recent pass. Registered after "/" so the paths never collide.
   router.get("/quiz-ready", async (req, res) => {
@@ -49,12 +57,14 @@ export function energySettingsRoutes(gateway, config) {
 // Admin quiz authoring. These share the /api/admin prefix with the generic admin routes, so each route carries its own guard:
 // a router-wide guard here would turn every other admin route into a 404 while the flag is off.
 // The database validates and versions the quiz; this layer only checks the shape of the request.
-const quizQuestion = z.object({
-  prompt: z.string().max(500),
-  options: z.array(z.string().max(300)).length(4),
-  correct: z.number().int().min(0).max(3).nullable(),
-  explanation: z.string().max(1000),
-}).strict();
+const quizQuestion = z
+  .object({
+    prompt: z.string().max(500),
+    options: z.array(z.string().max(300)).length(4),
+    correct: z.number().int().min(0).max(3).nullable(),
+    explanation: z.string().max(1000),
+  })
+  .strict();
 const quizVersion = z.number().int().positive();
 
 export function energyQuizAdminRoutes(gateway, config) {
@@ -65,15 +75,32 @@ export function energyQuizAdminRoutes(gateway, config) {
   });
   // `version` is the version the editor loaded (null for a quiz that does not exist yet); a stale one answers 409.
   router.put("/tides/:id/quiz", ...open, async (req, res) => {
-    const input = z.object({ version: quizVersion.nullable(), publish: z.boolean(), questions: z.array(quizQuestion).max(5) }).strict().parse(req.body);
-    res.json({ data: await result(req.db.rpc("admin_save_tide_quiz", {
-      p_tide_id: uuid.parse(req.params.id), p_expected_version: input.version, p_questions: input.questions, p_publish: input.publish,
-    })) });
+    const input = z
+      .object({ version: quizVersion.nullable(), publish: z.boolean(), questions: z.array(quizQuestion).max(5) })
+      .strict()
+      .parse(req.body);
+    res.json({
+      data: await result(
+        req.db.rpc("admin_save_tide_quiz", {
+          p_tide_id: uuid.parse(req.params.id),
+          p_expected_version: input.version,
+          p_questions: input.questions,
+          p_publish: input.publish,
+        }),
+      ),
+    });
   });
   // Hides the quiz from members without touching its content. Earned energy and passes stay.
   router.post("/tides/:id/quiz/unpublish", ...open, async (req, res) => {
     const input = z.object({ version: quizVersion }).strict().parse(req.body);
-    res.json({ data: await result(req.db.rpc("admin_unpublish_tide_quiz", { p_tide_id: uuid.parse(req.params.id), p_expected_version: input.version })) });
+    res.json({
+      data: await result(
+        req.db.rpc("admin_unpublish_tide_quiz", {
+          p_tide_id: uuid.parse(req.params.id),
+          p_expected_version: input.version,
+        }),
+      ),
+    });
   });
   return router;
 }
@@ -87,8 +114,19 @@ export function energyQuizRoutes(gateway, config) {
     res.json({ data: await result(req.db.rpc("get_tide_quiz", { p_tide_id: uuid.parse(req.params.id) })) });
   });
   router.post("/tides/:id/quiz/attempts", ...open, async (req, res) => {
-    const input = z.object({ version: z.number().int().positive(), answers: z.array(z.number().int().min(0).max(3)).length(5) }).strict().parse(req.body);
-    res.json({ data: await result(req.db.rpc("submit_tide_quiz", { p_tide_id: uuid.parse(req.params.id), p_version: input.version, p_answers: input.answers })) });
+    const input = z
+      .object({ version: z.number().int().positive(), answers: z.array(z.number().int().min(0).max(3)).length(5) })
+      .strict()
+      .parse(req.body);
+    res.json({
+      data: await result(
+        req.db.rpc("submit_tide_quiz", {
+          p_tide_id: uuid.parse(req.params.id),
+          p_version: input.version,
+          p_answers: input.answers,
+        }),
+      ),
+    });
   });
   return router;
 }
@@ -101,21 +139,39 @@ export function energyStaffRoutes(gateway, config) {
   router.use(energyGuard(config));
   router.use(authenticate(gateway, { roles: ["moderator", "admin"] }));
   router.get("/awards", async (req, res) => {
-    const input = z.object({
-      trace_ids: z.string().transform((value) => value.split(",")).pipe(z.array(uuid).min(1).max(100)),
-    }).strict().parse(req.query);
+    const input = z
+      .object({
+        trace_ids: z
+          .string()
+          .transform((value) => value.split(","))
+          .pipe(z.array(uuid).min(1).max(100)),
+      })
+      .strict()
+      .parse(req.query);
     res.json({ data: await result(req.db.rpc("staff_energy_awards", { p_trace_ids: input.trace_ids })) });
   });
   router.post("/awards/:id/flags", async (req, res) => {
-    const input = z.object({ reason: z.string().trim().min(1).max(2000) }).strict().parse(req.body);
-    res.status(201).json({ data: await result(req.db.rpc("flag_energy_award", { p_ledger_id: uuid.parse(req.params.id), p_reason: input.reason })) });
+    const input = z
+      .object({ reason: z.string().trim().min(1).max(2000) })
+      .strict()
+      .parse(req.body);
+    res.status(201).json({
+      data: await result(
+        req.db.rpc("flag_energy_award", { p_ledger_id: uuid.parse(req.params.id), p_reason: input.reason }),
+      ),
+    });
   });
   router.get("/flags", async (req, res) => {
-    const input = z.object({
-      limit: z.coerce.number().int().min(1).max(50).default(20),
-      offset: z.coerce.number().int().min(0).max(100000).default(0),
-    }).strict().parse(req.query);
-    res.json({ data: await result(req.db.rpc("staff_my_energy_flags", { p_limit: input.limit, p_offset: input.offset })) });
+    const input = z
+      .object({
+        limit: z.coerce.number().int().min(1).max(50).default(20),
+        offset: z.coerce.number().int().min(0).max(100000).default(0),
+      })
+      .strict()
+      .parse(req.query);
+    res.json({
+      data: await result(req.db.rpc("staff_my_energy_flags", { p_limit: input.limit, p_offset: input.offset })),
+    });
   });
   return router;
 }
@@ -128,12 +184,23 @@ export function energyAdminRoutes(gateway, config) {
   const open = [energyGuard(config), authenticate(gateway, { roles: ["admin"] })];
   const reason = z.string().trim().min(1).max(2000);
   router.get("/energy/activity", ...open, async (req, res) => {
-    const input = z.object({
-      limit: z.coerce.number().int().min(1).max(50).default(20),
-      offset: z.coerce.number().int().min(0).max(100000).default(0),
-      kind: z.enum(["trace", "tide", "quiz"]).optional(),
-    }).strict().parse(req.query);
-    res.json({ data: await result(req.db.rpc("admin_energy_activity", { p_limit: input.limit, p_offset: input.offset, p_kind: input.kind ?? null })) });
+    const input = z
+      .object({
+        limit: z.coerce.number().int().min(1).max(50).default(20),
+        offset: z.coerce.number().int().min(0).max(100000).default(0),
+        kind: z.enum(["trace", "tide", "quiz"]).optional(),
+      })
+      .strict()
+      .parse(req.query);
+    res.json({
+      data: await result(
+        req.db.rpc("admin_energy_activity", {
+          p_limit: input.limit,
+          p_offset: input.offset,
+          p_kind: input.kind ?? null,
+        }),
+      ),
+    });
   });
   router.get("/energy/awards/:id", ...open, async (req, res) => {
     z.object({}).strict().parse(req.query);
@@ -141,11 +208,19 @@ export function energyAdminRoutes(gateway, config) {
   });
   router.post("/energy/flags/:id/dismiss", ...open, async (req, res) => {
     const input = z.object({ reason }).strict().parse(req.body);
-    res.json({ data: await result(req.db.rpc("dismiss_energy_flag", { p_flag_id: uuid.parse(req.params.id), p_reason: input.reason })) });
+    res.json({
+      data: await result(
+        req.db.rpc("dismiss_energy_flag", { p_flag_id: uuid.parse(req.params.id), p_reason: input.reason }),
+      ),
+    });
   });
   router.post("/energy/awards/:id/reverse", ...open, async (req, res) => {
     const input = z.object({ reason }).strict().parse(req.body);
-    res.json({ data: await result(req.db.rpc("reverse_energy_award", { p_ledger_id: uuid.parse(req.params.id), p_reason: input.reason })) });
+    res.json({
+      data: await result(
+        req.db.rpc("reverse_energy_award", { p_ledger_id: uuid.parse(req.params.id), p_reason: input.reason }),
+      ),
+    });
   });
   return router;
 }

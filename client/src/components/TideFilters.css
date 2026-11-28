@@ -1,32 +1,126 @@
 /* The topic and progress filters reuse the shared .chip style so they match the Archive filters. */
-.tide-filters { display: grid; gap: 14px; margin: 0 0 28px; padding: 18px; background: #fff; border-radius: var(--r-lg); box-shadow: var(--shadow-lift); }
-html.dark-mode .tide-filters { background: var(--d-surface); box-shadow: none; }
-.tide-filters .chip { transition: background-color .18s ease, color .18s ease, border-color .18s ease; cursor: pointer; }
-.tide-empty { margin-top: 10px; }
-.tide-empty p { margin-bottom: 12px; }
+.tide-filters {
+  display: grid;
+  gap: 14px;
+  margin: 0 0 28px;
+  padding: 18px;
+  background: #fff;
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-lift);
+}
+html.dark-mode .tide-filters {
+  background: var(--d-surface);
+  box-shadow: none;
+}
+.tide-filters .chip {
+  transition:
+    background-color 0.18s ease,
+    color 0.18s ease,
+    border-color 0.18s ease;
+  cursor: pointer;
+}
+.tide-empty {
+  margin-top: 10px;
+}
+.tide-empty p {
+  margin-bottom: 12px;
+}
 /* Same progress switch as the Archive's List/Map switch. */
-.tide-filters .archive-view-switch { display: inline-flex; gap: 4px; padding: 4px; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--bg); }
-.tide-filters .archive-view-switch .btn { min-width: 68px; color: var(--navy); border-radius: var(--r-sm); }
-.tide-filters .archive-view-switch [aria-pressed="true"] { background: var(--white); font-weight: 700; box-shadow: inset 0 -3px var(--blue); }
-.tide-filters .archive-view-switch button:focus-visible { outline: var(--focus-width) solid var(--focus-ring); outline-offset: 3px; }
-@media (forced-colors: active) { .tide-filters .archive-view-switch [aria-pressed="true"] { outline: 2px solid CanvasText; } }
+.tide-filters .archive-view-switch {
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--bg);
+}
+.tide-filters .archive-view-switch .btn {
+  min-width: 68px;
+  color: var(--navy);
+  border-radius: var(--r-sm);
+}
+.tide-filters .archive-view-switch [aria-pressed="true"] {
+  background: var(--white);
+  font-weight: 700;
+  box-shadow: inset 0 -3px var(--blue);
+}
+.tide-filters .archive-view-switch button:focus-visible {
+  outline: var(--focus-width) solid var(--focus-ring);
+  outline-offset: 3px;
+}
+@media (forced-colors: active) {
+  .tide-filters .archive-view-switch [aria-pressed="true"] {
+    outline: 2px solid CanvasText;
+  }
+}
 @media (max-width: 640px) {
-  .tide-filters .chiprow { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; scrollbar-width: thin; }
-  .tide-filters .chip { flex: none; white-space: nowrap; }
+  .tide-filters .chiprow {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    scrollbar-width: thin;
+  }
+  .tide-filters .chip {
+    flex: none;
+    white-space: nowrap;
+  }
 }
 
 /* Smooth filter changes: the list dims while it reloads and new cards fade in. */
-.tide-results { transition: opacity .18s ease; min-height: 320px; }
-.tide-results[aria-busy="true"] { opacity: .45; pointer-events: none; }
-.tide-results .tcard { animation: tide-card-in .28s ease both; }
-@keyframes tide-card-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.tide-results {
+  transition: opacity 0.18s ease;
+  min-height: 320px;
+}
+.tide-results[aria-busy="true"] {
+  opacity: 0.45;
+  pointer-events: none;
+}
+.tide-results .tcard {
+  animation: tide-card-in 0.28s ease both;
+}
+@keyframes tide-card-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
-  .tide-filters .chip, .tide-results { transition: none; }
-  .tide-results .tcard { animation: none; }
+  .tide-filters .chip,
+  .tide-results {
+    transition: none;
+  }
+  .tide-results .tcard {
+    animation: none;
+  }
 }
 
 /* Mockup chips: teal active pill, taller. */
-.tide-filters .chip{min-height:40px;padding:0 16px;border-radius:999px;border:1.5px solid #c7dcee;background:#fff;color:#526581;font-weight:600;}
-.tide-filters .chip[aria-pressed="true"]{border-color:#5aa2a8;background:#e2f2f2;color:#2f6a70;font-weight:700;}
-html.dark-mode .tide-filters .chip{background:transparent;border-color:var(--d-border);color:var(--d-muted);}
-html.dark-mode .tide-filters .chip[aria-pressed="true"]{background:#1f3a3d;border-color:#5aa2a8;color:#bfe3e6;}
+.tide-filters .chip {
+  min-height: 40px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 1.5px solid #c7dcee;
+  background: #fff;
+  color: #526581;
+  font-weight: 600;
+}
+.tide-filters .chip[aria-pressed="true"] {
+  border-color: #5aa2a8;
+  background: #e2f2f2;
+  color: #2f6a70;
+  font-weight: 700;
+}
+html.dark-mode .tide-filters .chip {
+  background: transparent;
+  border-color: var(--d-border);
+  color: var(--d-muted);
+}
+html.dark-mode .tide-filters .chip[aria-pressed="true"] {
+  background: #1f3a3d;
+  border-color: #5aa2a8;
+  color: #bfe3e6;
+}

@@ -10,16 +10,36 @@ import { traceColor } from "./TraceCategory.jsx";
 export default function TraceThumb({ trace }) {
   const { profile } = useApp();
   const skip = Boolean(profile?.data_saver);
-  const photo = useMemo(() => (Array.isArray(trace.trace_media) ? trace.trace_media : [])
-    .filter((item) => PHOTO_TYPES.includes(item.mime_type))
-    .sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0))[0], [trace.trace_media]);
+  const photo = useMemo(
+    () =>
+      (Array.isArray(trace.trace_media) ? trace.trace_media : [])
+        .filter((item) => PHOTO_TYPES.includes(item.mime_type))
+        .sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0))[0],
+    [trace.trace_media],
+  );
   const [failed, setFailed] = useState(false);
   const [loaded, setLoaded] = useState(false);
   const { url } = useMediaSource(photo?.id, { skip, size: "thumb", link: suppliedLink(photo, "thumb") });
-  useEffect(() => { setLoaded(false); setFailed(false); }, [url]);
-  return <span className="contrib-thumb" aria-hidden="true" style={{ "--thumb-color": traceColor(trace.category) }}>
-    {url && !failed && <img src={url} alt="" referrerPolicy="no-referrer" decoding="async"
-      onLoad={(event) => { const image = event.currentTarget; (image.decode ? image.decode().catch(() => {}) : Promise.resolve()).then(() => setLoaded(true)); }}
-      onError={() => setFailed(true)} style={{ opacity: loaded ? 1 : 0 }} />}
-  </span>;
+  useEffect(() => {
+    setLoaded(false);
+    setFailed(false);
+  }, [url]);
+  return (
+    <span className="contrib-thumb" aria-hidden="true" style={{ "--thumb-color": traceColor(trace.category) }}>
+      {url && !failed && (
+        <img
+          src={url}
+          alt=""
+          referrerPolicy="no-referrer"
+          decoding="async"
+          onLoad={(event) => {
+            const image = event.currentTarget;
+            (image.decode ? image.decode().catch(() => {}) : Promise.resolve()).then(() => setLoaded(true));
+          }}
+          onError={() => setFailed(true)}
+          style={{ opacity: loaded ? 1 : 0 }}
+        />
+      )}
+    </span>
+  );
 }

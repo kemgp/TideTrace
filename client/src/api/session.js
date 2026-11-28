@@ -7,8 +7,13 @@ const cancelled = () => new ApiError("Sign-in was cancelled. Please try again.",
 
 function tokens(session) {
   const expires_at = Number(session?.expires_at) || Math.floor(now()) + Number(session?.expires_in);
-  if (typeof session?.access_token !== "string" || !session.access_token ||
-      typeof session?.refresh_token !== "string" || !session.refresh_token || !Number.isFinite(expires_at)) {
+  if (
+    typeof session?.access_token !== "string" ||
+    !session.access_token ||
+    typeof session?.refresh_token !== "string" ||
+    !session.refresh_token ||
+    !Number.isFinite(expires_at)
+  ) {
     throw new ApiError("No renewable sign-in session was returned. Please log in again.", "MISSING_SESSION");
   }
   return { access_token: session.access_token, refresh_token: session.refresh_token, expires_at };
@@ -24,7 +29,9 @@ function browserStorage() {
     storage.setItem(probe, "1");
     storage.removeItem(probe);
     return { storage, shared };
-  } catch { return { storage: null, shared: false }; }
+  } catch {
+    return { storage: null, shared: false };
+  }
 }
 
 export function createSessionManager() {
@@ -39,8 +46,11 @@ export function createSessionManager() {
   let emailLink = /(?:^#|&)(access_token|error_code|error)=/.test(window.location.hash);
   const listeners = new Set();
   const read = () => {
-    try { if (storageUsable) memory = storage.getItem(SESSION_KEY); }
-    catch { storageUsable = false; }
+    try {
+      if (storageUsable) memory = storage.getItem(SESSION_KEY);
+    } catch {
+      storageUsable = false;
+    }
     return memory;
   };
   const write = (value) => {
@@ -50,9 +60,12 @@ export function createSessionManager() {
         if (value === null) storage.removeItem(SESSION_KEY);
         else storage.setItem(SESSION_KEY, value);
       }
-    } catch { storageUsable = false; }
+    } catch {
+      storageUsable = false;
+    }
   };
-  const lock = (operation) => shared ? navigator.locks.request(SESSION_KEY, operation) : Promise.resolve().then(operation);
+  const lock = (operation) =>
+    shared ? navigator.locks.request(SESSION_KEY, operation) : Promise.resolve().then(operation);
   let snapshot = { account: null, ready: emailLink || !read(), error: "", notice: "" };
   const publish = (change) => {
     snapshot = { ...snapshot, ...change };
@@ -91,11 +104,18 @@ export function createSessionManager() {
     pending = lock(async () => {
       if (attempt !== epoch) return;
       let raw = read();
-      if (!raw) { publish({ account: null, ready: true, error: "" }); return; }
+      if (!raw) {
+        publish({ account: null, ready: true, error: "" });
+        return;
+      }
       const current = () => attempt === epoch && read() === raw;
       let session;
-      try { session = tokens(JSON.parse(raw)); }
-      catch { if (current()) clearSession("Your saved session is invalid. Please log in again."); return; }
+      try {
+        session = tokens(JSON.parse(raw));
+      } catch {
+        if (current()) clearSession("Your saved session is invalid. Please log in again.");
+        return;
+      }
       if (snapshot.account?.accessToken !== session.access_token || session.expires_at <= now()) {
         publish({ account: null, ready: false, error: "" });
       }
@@ -114,8 +134,9 @@ export function createSessionManager() {
       try {
         if (session.expires_at <= now() + REFRESH_AHEAD) await refresh();
         let account;
-        try { account = await loadAccount(session); }
-        catch (error) {
+        try {
+          account = await loadAccount(session);
+        } catch (error) {
           if (error.status !== 401 || refreshed || !current()) throw error;
           await refresh();
           account = await loadAccount(session);
@@ -126,29 +147,49 @@ export function createSessionManager() {
         return account;
       } catch (error) {
         if (!current() || error.code === "CANCELLED") return;
-        const permanent = [400, 401, 403, 404].includes(error.status) ||
+        const permanent =
+          [400, 401, 403, 404].includes(error.status) ||
           ["ACCOUNT_SUSPENDED", "INVALID_PROFILE", "MISSING_SESSION", "SESSION_EXPIRED"].includes(error.code);
         if (permanent) {
-          clearSession(["ACCOUNT_SUSPENDED", "PROFILE_MISSING"].includes(error.code) ? error.message : "Your session has ended. Please log in again.");
+          clearSession(
+            ["ACCOUNT_SUSPENDED", "PROFILE_MISSING"].includes(error.code)
+              ? error.message
+              : "Your session has ended. Please log in again.",
+          );
         } else {
           const account = snapshot.account?.expiresAt > now() ? snapshot.account : null;
-          publish({ account, ready: true, error: "We couldn’t reconnect to your account. Check your connection and try again." });
+          publish({
+            account,
+            ready: true,
+            error: "We couldn’t reconnect to your account. Check your connection and try again.",
+          });
         }
       }
-    }).finally(() => { pending = null; });
+    }).finally(() => {
+      pending = null;
+    });
     return pending;
   }
 
   async function logout() {
     let token = snapshot.account?.accessToken;
-    try { token ||= JSON.parse(read())?.access_token; } catch { /* No usable saved token. */ }
+    try {
+      token ||= JSON.parse(read())?.access_token;
+    } catch {
+      /* No usable saved token. */
+    }
     clearSession();
     if (token) await authRequest("logout", { token, method: "POST" });
   }
 
   function check() {
     if (emailLink || !read()) return;
-    if (snapshot.error || !snapshot.account || snapshot.account.expiresAt <= now() + REFRESH_AHEAD || Date.now() - lastCheck >= 60000) {
+    if (
+      snapshot.error ||
+      !snapshot.account ||
+      snapshot.account.expiresAt <= now() + REFRESH_AHEAD ||
+      Date.now() - lastCheck >= 60000
+    ) {
       // Hide expired accounts immediately, including after a laptop wakes up.
       if (snapshot.account?.expiresAt <= now()) publish({ account: null, ready: false });
       void restore();
@@ -156,21 +197,41 @@ export function createSessionManager() {
   }
 
   function changed(event) {
-    if (!shared || (event.key !== SESSION_KEY && event.key !== null) || (event.storageArea && event.storageArea !== storage)) return;
+    if (
+      !shared ||
+      (event.key !== SESSION_KEY && event.key !== null) ||
+      (event.storageArea && event.storageArea !== storage)
+    )
+      return;
     epoch++;
-    publish({ account: null, ready: !read(), error: "", notice: read() ? "" : "You have been signed out in another tab." });
+    publish({
+      account: null,
+      ready: !read(),
+      error: "",
+      notice: read() ? "" : "You have been signed out in another tab.",
+    });
     // The old request must settle before checking the latest stored token pair.
     void (pending || Promise.resolve()).then(() => restore());
   }
 
   return {
-    subscribe: (listener) => { listeners.add(listener); return () => listeners.delete(listener); },
+    subscribe: (listener) => {
+      listeners.add(listener);
+      return () => listeners.delete(listener);
+    },
     getSnapshot: () => snapshot,
-    authenticate, clearSession, logout, retrySession: restore,
+    authenticate,
+    clearSession,
+    logout,
+    retrySession: restore,
     start() {
       if (started) return () => {};
       started = true;
-      try { window.localStorage.removeItem("tidetrace-role"); } catch { /* Optional legacy cleanup. */ }
+      try {
+        window.localStorage.removeItem("tidetrace-role");
+      } catch {
+        /* Optional legacy cleanup. */
+      }
       // Never restore an unrelated account over a signup/recovery email link.
       if (!emailLink) void restore();
       timer = window.setInterval(check, 30000);

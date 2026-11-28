@@ -1,5 +1,10 @@
 import { expect, it } from "vitest";
-import { contributionSearch, readContributionParams, safeContributionSearch, writeContributionParams } from "../src/api/contributionParams.js";
+import {
+  contributionSearch,
+  readContributionParams,
+  safeContributionSearch,
+  writeContributionParams,
+} from "../src/api/contributionParams.js";
 
 const read = (query) => readContributionParams(new URLSearchParams(query));
 
@@ -22,5 +27,6 @@ it("omits defaults when writing and round-trips", () => {
 });
 it("only trusts a canonical search string for the Back link", () => {
   expect(safeContributionSearch("?status=draft&page=2")).toBe("?status=draft&page=2");
-  for (const value of [undefined, "status=draft", "https://evil.test/?status=draft", "?status=banana", "?page=1"]) expect(safeContributionSearch(value)).toBe("");
+  for (const value of [undefined, "status=draft", "https://evil.test/?status=draft", "?status=banana", "?page=1"])
+    expect(safeContributionSearch(value)).toBe("");
 });

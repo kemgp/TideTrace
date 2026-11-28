@@ -18,7 +18,9 @@ export default function ImageUploader({ media, onAdd, onRemove }) {
         {media.map((item, i) => (
           <span key={i} className="traychip">
             {item}
-            <button type="button" onClick={() => onRemove(i)}>✕</button>
+            <button type="button" onClick={() => onRemove(i)}>
+              ✕
+            </button>
           </span>
         ))}
       </div>

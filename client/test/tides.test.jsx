@@ -11,12 +11,26 @@ const stamp = "2026-09-25T00:00:00.000Z";
 const lesson = (extra = {}) => ({ ...sampleTide, id, status: "draft", updated_at: stamp, ...extra });
 const detail = `/api/admin/tides/${id}`;
 const ok = (data) => ({ ok: true, status: 200, json: async () => ({ data }) });
-const fail = (status = 503, code = "FAILED") => ({ ok: false, status, json: async () => ({ error: { code, message: "Unable to load lesson." } }) });
+const fail = (status = 503, code = "FAILED") => ({
+  ok: false,
+  status,
+  json: async () => ({ error: { code, message: "Unable to load lesson." } }),
+});
 function setup(handler = () => undefined, role = "admin") {
-  sessionStorage.setItem(SESSION_KEY, JSON.stringify({ access_token: "live-access", refresh_token: "refresh", expires_at: Date.now() / 1000 + 3600 }));
+  sessionStorage.setItem(
+    SESSION_KEY,
+    JSON.stringify({ access_token: "live-access", refresh_token: "refresh", expires_at: Date.now() / 1000 + 3600 }),
+  );
   const calls = vi.fn(async (url, options) => {
-    if (url === "/api/auth/me") return ok({ id: "current-user", display_name: "Test Member", email: "member@example.test", status: "active", role });
-    return await handler(url, options) || ok([]);
+    if (url === "/api/auth/me")
+      return ok({
+        id: "current-user",
+        display_name: "Test Member",
+        email: "member@example.test",
+        status: "active",
+        role,
+      });
+    return (await handler(url, options)) || ok([]);
   });
   vi.stubGlobal("fetch", calls);
   return calls;
@@ -26,7 +40,14 @@ async function fillLesson() {
   fireEvent.change(screen.getByLabelText("Slug"), { target: { value: sampleTide.slug } });
   fireEvent.change(screen.getByLabelText("Lesson content"), { target: { value: sampleTide.body } });
 }
-const open = (path) => render(<StrictMode><MemoryRouter initialEntries={[path]}><App /></MemoryRouter></StrictMode>);
+const open = (path) =>
+  render(
+    <StrictMode>
+      <MemoryRouter initialEntries={[path]}>
+        <App />
+      </MemoryRouter>
+    </StrictMode>,
+  );
 async function clickReady(name) {
   const button = await screen.findByRole("button", { name, exact: true });
   await waitFor(() => expect(button.closest("fieldset")?.disabled || button.disabled).toBe(false));
@@ -37,7 +58,7 @@ it("creates the sample draft, previews safely, publishes, returns to draft and a
   let saved;
   let version = 0;
   const calls = setup((url, options) => {
-    if (url === "/api/admin/tides" && options.method === "POST" || url === detail && options.method === "PUT") {
+    if ((url === "/api/admin/tides" && options.method === "POST") || (url === detail && options.method === "PUT")) {
       const { updated_at, ...body } = JSON.parse(options.body);
       saved = lesson({ ...body, updated_at: `2026-09-25T00:00:0${++version}.000Z` });
       return ok(saved);
@@ -49,7 +70,9 @@ it("creates the sample draft, previews safely, publishes, returns to draft and a
   await fillLesson();
   expect(screen.getByLabelText("Lesson title").value).toBe(sampleTide.title);
   await clickReady("Preview");
-  expect(within(screen.getByRole("region", { name: "Lesson preview" })).getByRole("heading", { name: sampleTide.title })).toBeTruthy();
+  expect(
+    within(screen.getByRole("region", { name: "Lesson preview" })).getByRole("heading", { name: sampleTide.title }),
+  ).toBeTruthy();
   expect(calls.mock.calls.some(([, options]) => options.method === "POST")).toBe(false);
   await clickReady("Save draft");
   await screen.findByRole("heading", { name: "Edit lesson" });
@@ -63,7 +86,12 @@ it("creates the sample draft, previews safely, publishes, returns to draft and a
   fireEvent.click(await screen.findByRole("link", { name: sampleTide.title }));
   await screen.findByRole("button", { name: "Save archived changes" });
   const writes = calls.mock.calls.filter(([, options]) => ["POST", "PUT"].includes(options.method));
-  expect(writes.map(([, options]) => JSON.parse(options.body).status)).toEqual(["draft", "published", "draft", "archived"]);
+  expect(writes.map(([, options]) => JSON.parse(options.body).status)).toEqual([
+    "draft",
+    "published",
+    "draft",
+    "archived",
+  ]);
   expect(writes.filter(([, options]) => options.method === "POST")).toHaveLength(1);
   expect(JSON.parse(writes[1][1].body).updated_at).toBe("2026-09-25T00:00:01.000Z");
 });
@@ -84,7 +112,7 @@ it("validates fields inline, suggests a slug and requires content to publish", a
 });
 
 it("allows a draft with empty content and displays duplicate slug errors inline", async () => {
-  const calls = setup((url) => url === "/api/admin/tides" ? fail(409, "ALREADY_EXISTS") : undefined);
+  const calls = setup((url) => (url === "/api/admin/tides" ? fail(409, "ALREADY_EXISTS") : undefined));
   open("/admin/tides/new");
   fireEvent.change(await screen.findByLabelText("Lesson title"), { target: { value: "Coast" } });
   await clickReady("Save draft");
@@ -94,8 +122,11 @@ it("allows a draft with empty content and displays duplicate slug errors inline"
 });
 
 it("previews untrusted HTML as text without executing markup", async () => {
-  setup(); open("/admin/tides/new");
-  fireEvent.change(await screen.findByLabelText("Lesson content"), { target: { value: '<img src=x onerror="alert(1)">\nSecond paragraph' } });
+  setup();
+  open("/admin/tides/new");
+  fireEvent.change(await screen.findByLabelText("Lesson content"), {
+    target: { value: '<img src=x onerror="alert(1)">\nSecond paragraph' },
+  });
   await clickReady("Preview");
   const region = screen.getByRole("region", { name: "Lesson preview" });
   expect(region.textContent).toContain('<img src=x onerror="alert(1)">');
@@ -104,7 +135,9 @@ it("previews untrusted HTML as text without executing markup", async () => {
 
 it.each([409, 502])("blocks replay after uncertain or stale update %s and reloads saved state", async (status) => {
   let saved = lesson();
-  const calls = setup((url, options) => url === detail ? options.method === "PUT" ? fail(status, "STALE_VERSION") : ok(saved) : undefined);
+  const calls = setup((url, options) =>
+    url === detail ? (options.method === "PUT" ? fail(status, "STALE_VERSION") : ok(saved)) : undefined,
+  );
   open(`/admin/tides/${id}/edit`);
   await clickReady("Publish");
   await screen.findByRole("alert");
@@ -116,7 +149,9 @@ it.each([409, 502])("blocks replay after uncertain or stale update %s and reload
 });
 
 it("does not recreate automatically after a lost create response", async () => {
-  const calls = setup((url) => { if (url === "/api/admin/tides") throw new TypeError("Lost response"); });
+  const calls = setup((url) => {
+    if (url === "/api/admin/tides") throw new TypeError("Lost response");
+  });
   open("/admin/tides/new");
   await fillLesson();
   await clickReady("Save draft");
@@ -127,12 +162,15 @@ it("does not recreate automatically after a lost create response", async () => {
 
 it("blocks duplicate save actions and ignores their response after logout", async () => {
   let finish;
-  const pending = new Promise((resolve) => { finish = resolve; });
-  const calls = setup((url) => url === "/api/admin/tides" ? pending : undefined);
+  const pending = new Promise((resolve) => {
+    finish = resolve;
+  });
+  const calls = setup((url) => (url === "/api/admin/tides" ? pending : undefined));
   open("/admin/tides/new");
   await fillLesson();
   const save = screen.getByRole("button", { name: "Save draft" });
-  fireEvent.click(save); fireEvent.click(save);
+  fireEvent.click(save);
+  fireEvent.click(save);
   await waitFor(() => expect(calls.mock.calls.filter(([, options]) => options.method === "POST")).toHaveLength(1));
   expect(save.closest("fieldset").disabled).toBe(true);
   fireEvent.click(screen.getByRole("button", { name: "Log out" }));
@@ -142,7 +180,15 @@ it("blocks duplicate save actions and ignores their response after logout", asyn
 });
 
 it("loads the published library, opens a lesson and supports direct detail URLs without mock progress", async () => {
-  const calls = setup((url) => url.startsWith("/api/tides?") ? ok([lesson({ status: "published" })]) : url === `/api/tides/${id}` ? ok(lesson({ status: "published" })) : undefined, "user");
+  const calls = setup(
+    (url) =>
+      url.startsWith("/api/tides?")
+        ? ok([lesson({ status: "published" })])
+        : url === `/api/tides/${id}`
+          ? ok(lesson({ status: "published" }))
+          : undefined,
+    "user",
+  );
   const view = open("/user/tides");
   fireEvent.click(await screen.findByRole("link", { name: new RegExp(sampleTide.title) }));
   await screen.findByRole("heading", { name: sampleTide.title });
@@ -155,7 +201,7 @@ it("loads the published library, opens a lesson and supports direct detail URLs 
 });
 
 it.each(["draft", "archived"])("does not render inaccessible %s lesson content", async () => {
-  setup((url) => url === `/api/tides/${id}` ? fail(404) : undefined, "user");
+  setup((url) => (url === `/api/tides/${id}` ? fail(404) : undefined), "user");
   open(`/user/tides/${id}`);
   await screen.findByText("This record could not be found.");
   expect(screen.queryByRole("article", { name: "Lesson content" })).toBeNull();
@@ -164,11 +210,21 @@ it.each(["draft", "archived"])("does not render inaccessible %s lesson content",
 it("handles empty lists, retries errors and paginates published lessons", async () => {
   let works = false;
   const calls = setup((url) => {
-    if (url.startsWith("/api/tides?")) return works ? ok(url.endsWith("offset=6") ? [] : Array.from({ length: 6 }, (_, i) => lesson({ id: `lesson-${i}`, title: `Lesson ${i}`, status: "published" }))) : fail();
+    if (url.startsWith("/api/tides?"))
+      return works
+        ? ok(
+            url.endsWith("offset=6")
+              ? []
+              : Array.from({ length: 6 }, (_, i) =>
+                  lesson({ id: `lesson-${i}`, title: `Lesson ${i}`, status: "published" }),
+                ),
+          )
+        : fail();
   }, "user");
   open("/user/tides");
   await screen.findByRole("alert");
-  works = true; fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+  works = true;
+  fireEvent.click(screen.getByRole("button", { name: "Try again" }));
   await screen.findByRole("link", { name: /Lesson 0/ });
   fireEvent.click(screen.getByRole("button", { name: "Next page" }));
   await screen.findByText("No published lessons found.");
@@ -182,7 +238,6 @@ it("does not request admin lessons for a member visiting the editor", async () =
   expect(calls.mock.calls.some(([url]) => url.startsWith("/api/admin/tides"))).toBe(false);
   expect(screen.queryByLabelText("Lesson content")).toBeNull();
 });
-
 
 it("persists completion and shows it on the library and after reopening", async () => {
   let completion = null;
@@ -209,7 +264,15 @@ it("persists completion and shows it on the library and after reopening", async 
 });
 
 it("does not label failed completion reads as not started", async () => {
-  setup((url) => url.startsWith("/api/tides?") ? ok([lesson({ status: "published" })]) : url.startsWith("/api/tide-completions?") ? fail() : undefined, "user");
+  setup(
+    (url) =>
+      url.startsWith("/api/tides?")
+        ? ok([lesson({ status: "published" })])
+        : url.startsWith("/api/tide-completions?")
+          ? fail()
+          : undefined,
+    "user",
+  );
   open("/user/tides");
   await screen.findByText("Completion unavailable");
   expect(screen.queryByText("Not started", { selector: ".user-lesson-status" })).toBeNull();
@@ -218,7 +281,10 @@ it("does not label failed completion reads as not started", async () => {
 it("reloads saved completion after a lost response without replaying the write", async () => {
   let completed = false;
   const calls = setup((url) => {
-    if (url === `/api/tides/${id}/completion`) { completed = true; throw new TypeError("Lost response"); }
+    if (url === `/api/tides/${id}/completion`) {
+      completed = true;
+      throw new TypeError("Lost response");
+    }
     if (url.startsWith("/api/tide-completions?")) return ok(completed ? [{ tide_id: id, completed_at: stamp }] : []);
     if (url === `/api/tides/${id}`) return ok(lesson({ status: "published" }));
   }, "user");
@@ -230,12 +296,23 @@ it("reloads saved completion after a lost response without replaying the write",
 
 it("ignores a pending completion after logout and prevents duplicate clicks", async () => {
   let finish;
-  const pending = new Promise((resolve) => { finish = resolve; });
-  const calls = setup((url) => url === `/api/tides/${id}/completion` ? pending : url === `/api/tides/${id}` ? ok(lesson({ status: "published" })) : undefined, "user");
+  const pending = new Promise((resolve) => {
+    finish = resolve;
+  });
+  const calls = setup(
+    (url) =>
+      url === `/api/tides/${id}/completion`
+        ? pending
+        : url === `/api/tides/${id}`
+          ? ok(lesson({ status: "published" }))
+          : undefined,
+    "user",
+  );
   open(`/user/tides/${id}`);
   const button = await screen.findByRole("button", { name: "Mark as complete" });
   await waitFor(() => expect(button.disabled).toBe(false));
-  fireEvent.click(button); fireEvent.click(button);
+  fireEvent.click(button);
+  fireEvent.click(button);
   await waitFor(() => expect(calls.mock.calls.filter(([, options]) => options.method === "PUT")).toHaveLength(1));
   fireEvent.click(screen.getByRole("button", { name: "Log out" }));
   await screen.findByRole("heading", { name: "Welcome to TideTrace" });

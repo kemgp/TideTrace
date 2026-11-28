@@ -5,11 +5,22 @@ import { MemoryRouter, Link, useNavigate } from "react-router-dom";
 import ScrollManager from "../src/components/ScrollManager.jsx";
 
 let navigate;
-function Nav() { navigate = useNavigate(); return <Link to="/next">next</Link>; }
-function setup() {
-  render(<MemoryRouter initialEntries={["/start"]}><ScrollManager /><Nav /></MemoryRouter>);
+function Nav() {
+  navigate = useNavigate();
+  return <Link to="/next">next</Link>;
 }
-beforeEach(() => { document.documentElement.scrollTop = 0; sessionStorage.clear(); });
+function setup() {
+  render(
+    <MemoryRouter initialEntries={["/start"]}>
+      <ScrollManager />
+      <Nav />
+    </MemoryRouter>,
+  );
+}
+beforeEach(() => {
+  document.documentElement.scrollTop = 0;
+  sessionStorage.clear();
+});
 afterEach(() => vi.restoreAllMocks());
 
 it("starts a newly opened page at the top", () => {

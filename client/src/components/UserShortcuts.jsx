@@ -12,16 +12,27 @@ const SHORTCUTS = [
 ];
 
 export default function UserShortcuts() {
-  return <nav className="user-shortcuts" aria-labelledby="user-shortcuts-heading">
-    <h3 className="sec-t" id="user-shortcuts-heading">Go to</h3>
-    <ul className="user-shortcuts__list">
-      {SHORTCUTS.map(({ to, icon, label, hint }) => <li key={to}>
-        <Link className="user-shortcuts__link" to={to}>
-          <AdminIcon name={icon} size={20} />
-          <span className="user-shortcuts__label">{label}{hint && <small className="user-shortcuts__hint">{hint}</small>}</span>
-          <span className="user-shortcuts__arrow" aria-hidden="true">›</span>
-        </Link>
-      </li>)}
-    </ul>
-  </nav>;
+  return (
+    <nav className="user-shortcuts" aria-labelledby="user-shortcuts-heading">
+      <h3 className="sec-t" id="user-shortcuts-heading">
+        Go to
+      </h3>
+      <ul className="user-shortcuts__list">
+        {SHORTCUTS.map(({ to, icon, label, hint }) => (
+          <li key={to}>
+            <Link className="user-shortcuts__link" to={to}>
+              <AdminIcon name={icon} size={20} />
+              <span className="user-shortcuts__label">
+                {label}
+                {hint && <small className="user-shortcuts__hint">{hint}</small>}
+              </span>
+              <span className="user-shortcuts__arrow" aria-hidden="true">
+                ›
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
 }

@@ -1,4 +1,3 @@
-
 import EmptyState from "../../components/EmptyState.jsx";
 import useDashboard from "../../hooks/useDashboard.js";
 import DashboardStats from "../../components/DashboardStats.jsx";
@@ -30,7 +29,18 @@ export default function Dashboard() {
 
       <NeedsYou result={totals} />
 
-      <DashboardStats result={totals} items={[["users", "Registered accounts"], ["active_users", "Active accounts"], ["moderators", "Active moderators"], ["published_traces", "Published Traces"], ["published_tides", "Published Tides"], ["pending", "Pending review"], ["open_reports", "Open reports"]]} />
+      <DashboardStats
+        result={totals}
+        items={[
+          ["users", "Registered accounts"],
+          ["active_users", "Active accounts"],
+          ["moderators", "Active moderators"],
+          ["published_traces", "Published Traces"],
+          ["published_tides", "Published Tides"],
+          ["pending", "Pending review"],
+          ["open_reports", "Open reports"],
+        ]}
+      />
 
       <h3 className="sec-t">Recent account administration</h3>
       <RemoteState compact {...activity} />
@@ -38,9 +48,13 @@ export default function Dashboard() {
       <div className="card">
         {logs.map((l) => (
           <div className="lrow" key={l.id}>
-            <span className="admin-log-icon"><AdminIcon name="log" size={16} /></span>
+            <span className="admin-log-icon">
+              <AdminIcon name="log" size={16} />
+            </span>
             <div className="grow">
-              <div className="t">{l.action.replaceAll("_", " ")}: {l.reason}</div>
+              <div className="t">
+                {l.action.replaceAll("_", " ")}: {l.reason}
+              </div>
               <div className="m">{new Date(l.created_at).toLocaleString()}</div>
             </div>
           </div>

@@ -6,17 +6,37 @@ import Button from "./Button.jsx";
 import "./NavigationGuard.css";
 
 // With onOpenChange the parent owns the open state (and the trigger, e.g. a menu item).
-export default function DeleteTrace({ trace, onDeleted, disabled = false, quiet = false, open: controlledOpen, onOpenChange }) {
+export default function DeleteTrace({
+  trace,
+  onDeleted,
+  disabled = false,
+  quiet = false,
+  open: controlledOpen,
+  onOpenChange,
+}) {
   const { profile } = useApp();
   const [innerOpen, setInnerOpen] = useState(false);
   const controlled = onOpenChange !== undefined;
   const open = controlled ? Boolean(controlledOpen) : innerOpen;
   const setOpen = controlled ? onOpenChange : setInnerOpen;
   if (!profile?.id || trace.author_id !== profile.id || trace.deleted_at) return null;
-  return <>
-    {!controlled && <Button type="button" variant={quiet ? "ghost" : "danger"} size="sm" className={quiet ? "contrib-delete" : ""} disabled={disabled} onClick={() => setOpen(true)}>Delete</Button>}
-    {open && <DeleteDialog trace={trace} onCancel={() => setOpen(false)} onDeleted={onDeleted} />}
-  </>;
+  return (
+    <>
+      {!controlled && (
+        <Button
+          type="button"
+          variant={quiet ? "ghost" : "danger"}
+          size="sm"
+          className={quiet ? "contrib-delete" : ""}
+          disabled={disabled}
+          onClick={() => setOpen(true)}
+        >
+          Delete
+        </Button>
+      )}
+      {open && <DeleteDialog trace={trace} onCancel={() => setOpen(false)} onDeleted={onDeleted} />}
+    </>
+  );
 }
 
 function DeleteDialog({ trace, onCancel, onDeleted }) {
@@ -39,16 +59,22 @@ function DeleteDialog({ trace, onCancel, onDeleted }) {
     document.body.style.overflow = "hidden";
     element.showModal();
     cancel.current.focus();
-    return () => { element.close(); document.body.style.overflow = overflow; if (initiator?.isConnected) initiator.focus(); };
+    return () => {
+      element.close();
+      document.body.style.overflow = overflow;
+      if (initiator?.isConnected) initiator.focus();
+    };
   }, []);
   const remove = async () => {
     if (request.current) return;
     const controller = new AbortController();
     request.current = controller;
-    setBusy(true); setError("");
+    setBusy(true);
+    setError("");
     try {
       await writeData(`traces/${encodeURIComponent(trace.id)}${cleanupOnly ? "/photo-cleanup" : ""}`, {
-        method: cleanupOnly ? "POST" : "DELETE", signal: controller.signal,
+        method: cleanupOnly ? "POST" : "DELETE",
+        signal: controller.signal,
       });
       if (controller.signal.aborted) return;
       onDeleted?.();
@@ -58,9 +84,17 @@ function DeleteDialog({ trace, onCancel, onDeleted }) {
       if (controller.signal.aborted || failure.code === "CANCELLED") return;
       if (failure.status === 404) {
         // Retrying photo removal on a Trace with nothing left to clean means it is finished.
-        if (cleanupOnly) { onDeleted?.(); navigate("/user/contributions"); toast.success("Trace deleted."); return; }
+        if (cleanupOnly) {
+          onDeleted?.();
+          navigate("/user/contributions");
+          toast.success("Trace deleted.");
+          return;
+        }
         // Already deleted elsewhere, or not available: nothing to retry, so leave the screen.
-        onDeleted?.(); navigate("/user/contributions"); toast.info("This trace no longer exists."); return;
+        onDeleted?.();
+        navigate("/user/contributions");
+        toast.info("This trace no longer exists.");
+        return;
       }
       if (failure.code === "TRACE_PHOTO_CLEANUP_FAILED") setCleanupOnly(true);
       setError(failure.message);
@@ -69,16 +103,35 @@ function DeleteDialog({ trace, onCancel, onDeleted }) {
       request.current = null;
     }
   };
-  return <dialog ref={dialog} className="leave-dialog" aria-labelledby={title} aria-describedby={description}
-    onCancel={(event) => { event.preventDefault(); if (!busy) onCancel(); }}>
-    <h2 id={title}>Delete this trace?</h2>
-    <div id={description}><p>This can't be undone.</p>
-      {trace.status === "approved" && <p>It will no longer be visible to the community.</p>}
-    </div>
-    {error && <p role="alert" className="err">{error}</p>}
-    <div className="leave-dialog-actions">
-      <Button ref={cancel} type="button" variant="outline" disabled={busy} onClick={onCancel}>Cancel</Button>
-      <Button type="button" variant="danger" loading={busy} onClick={remove}>{cleanupOnly ? "Retry photo removal" : "Delete"}</Button>
-    </div>
-  </dialog>;
+  return (
+    <dialog
+      ref={dialog}
+      className="leave-dialog"
+      aria-labelledby={title}
+      aria-describedby={description}
+      onCancel={(event) => {
+        event.preventDefault();
+        if (!busy) onCancel();
+      }}
+    >
+      <h2 id={title}>Delete this trace?</h2>
+      <div id={description}>
+        <p>This can't be undone.</p>
+        {trace.status === "approved" && <p>It will no longer be visible to the community.</p>}
+      </div>
+      {error && (
+        <p role="alert" className="err">
+          {error}
+        </p>
+      )}
+      <div className="leave-dialog-actions">
+        <Button ref={cancel} type="button" variant="outline" disabled={busy} onClick={onCancel}>
+          Cancel
+        </Button>
+        <Button type="button" variant="danger" loading={busy} onClick={remove}>
+          {cleanupOnly ? "Retry photo removal" : "Delete"}
+        </Button>
+      </div>
+    </dialog>
+  );
 }

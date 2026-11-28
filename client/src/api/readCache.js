@@ -53,11 +53,19 @@ export function sharedRead(owner, path, load, { signal, maxAge } = {}) {
     const started = generation;
     // Start the request now, as a plain read would, so `fetch` is called before this returns.
     let request;
-    try { request = Promise.resolve(load()); } catch (error) { request = Promise.reject(error); }
-    promise = request.then((data) => {
-      if (generation === started) remember(key, data);
-      return data;
-    }).finally(() => { if (inflight.get(key) === promise) inflight.delete(key); });
+    try {
+      request = Promise.resolve(load());
+    } catch (error) {
+      request = Promise.reject(error);
+    }
+    promise = request
+      .then((data) => {
+        if (generation === started) remember(key, data);
+        return data;
+      })
+      .finally(() => {
+        if (inflight.get(key) === promise) inflight.delete(key);
+      });
     inflight.set(key, promise);
   }
   return untilAborted(promise, signal);

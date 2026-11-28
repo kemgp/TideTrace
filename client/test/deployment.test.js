@@ -1,6 +1,10 @@
 import { afterEach, expect, it, vi } from "vitest";
 
-afterEach(() => { vi.unstubAllEnvs(); vi.unstubAllGlobals(); vi.resetModules(); });
+afterEach(() => {
+  vi.unstubAllEnvs();
+  vi.unstubAllGlobals();
+  vi.resetModules();
+});
 
 it("routes authentication and uploads to the hosted API without changing credentials or file bytes", async () => {
   vi.stubEnv("VITE_API_URL", "https://tidetrace-api.example/");
@@ -14,7 +18,10 @@ it("routes authentication and uploads to the hosted API without changing credent
   await requestData("traces/123/media", { method: "POST", token: "test-token", file });
   expect(fetchMock.mock.calls[0][0]).toBe("https://tidetrace-api.example/api/auth/me");
   expect(fetchMock.mock.calls[1][0]).toBe("https://tidetrace-api.example/api/traces/123/media");
-  expect(fetchMock.mock.calls[1][1]).toMatchObject({ body: file, headers: { Authorization: "Bearer test-token", "Content-Type": "image/png" } });
+  expect(fetchMock.mock.calls[1][1]).toMatchObject({
+    body: file,
+    headers: { Authorization: "Bearer test-token", "Content-Type": "image/png" },
+  });
 });
 
 it("keeps local requests relative and rejects an API URL containing a path", async () => {

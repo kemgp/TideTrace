@@ -1,335 +1,546 @@
 import React from "react";
-const S=({className="",style})=><span className={`psk ${className}`} style={style}/>;
-function DashboardSkeleton(){
-  return <div className="ps-page">
-    <S className="ps-banner"/>
-    <div className="ps-stats">{[1,2,3,4].map(i=><S className="ps-stat" key={i}/>)}</div>
-    <S className="ps-heading"/>
-    <div className="ps-actions"><S/><S/></div>
-    <S className="ps-heading short"/>
-    <div className="ps-card-grid">{[1,2,3].map(i=><div className="ps-card" key={i}><S className="ps-photo"/><S className="ps-line lg"/><S className="ps-line"/><div className="ps-chips"><S/><S/></div></div>)}</div>
-  </div>;
+const S = ({ className = "", style }) => <span className={`psk ${className}`} style={style} />;
+function DashboardSkeleton() {
+  return (
+    <div className="ps-page">
+      <S className="ps-banner" />
+      <div className="ps-stats">
+        {[1, 2, 3, 4].map((i) => (
+          <S className="ps-stat" key={i} />
+        ))}
+      </div>
+      <S className="ps-heading" />
+      <div className="ps-actions">
+        <S />
+        <S />
+      </div>
+      <S className="ps-heading short" />
+      <div className="ps-card-grid">
+        {[1, 2, 3].map((i) => (
+          <div className="ps-card" key={i}>
+            <S className="ps-photo" />
+            <S className="ps-line lg" />
+            <S className="ps-line" />
+            <div className="ps-chips">
+              <S />
+              <S />
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
 }
-function ReviewQueueSkeleton(){
-  return <div className="ps-page">
-    <div className="ps-head"><S className="ps-kicker"/><S className="ps-title"/><S className="ps-subtitle"/></div>
-    <div className="ps-chips">{[1,2,3,4,5,6,7].map(i=><S key={i}/>)}</div>
-    <S className="ps-button"/>
-    <div className="ps-card-grid">{[1,2,3].map(i=><div className="ps-card" key={i}><S className="ps-photo"/><S className="ps-line lg"/><S className="ps-line"/><div className="ps-chips"><S/><S/></div><div className="ps-row"><S className="ps-line sm"/><S className="ps-button small"/></div></div>)}</div>
-  </div>;
+function ReviewQueueSkeleton() {
+  return (
+    <div className="ps-page">
+      <div className="ps-head">
+        <S className="ps-kicker" />
+        <S className="ps-title" />
+        <S className="ps-subtitle" />
+      </div>
+      <div className="ps-chips">
+        {[1, 2, 3, 4, 5, 6, 7].map((i) => (
+          <S key={i} />
+        ))}
+      </div>
+      <S className="ps-button" />
+      <div className="ps-card-grid">
+        {[1, 2, 3].map((i) => (
+          <div className="ps-card" key={i}>
+            <S className="ps-photo" />
+            <S className="ps-line lg" />
+            <S className="ps-line" />
+            <div className="ps-chips">
+              <S />
+              <S />
+            </div>
+            <div className="ps-row">
+              <S className="ps-line sm" />
+              <S className="ps-button small" />
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
 }
-function ListSkeleton({search=true}){
-  return <div className="ps-page">
-    <div className="ps-head"><S className="ps-kicker"/><S className="ps-title"/><S className="ps-subtitle"/></div>
-    {search&&<S className="ps-search"/>}
-    <div className="ps-list">{[1,2,3,4,5].map(i=><div className="ps-list-row" key={i}><S className="ps-avatar"/><div className="ps-grow"><S className="ps-line lg"/><S className="ps-line"/></div><S className="ps-button small"/></div>)}</div>
-  </div>;
+function ListSkeleton({ search = true }) {
+  return (
+    <div className="ps-page">
+      <div className="ps-head">
+        <S className="ps-kicker" />
+        <S className="ps-title" />
+        <S className="ps-subtitle" />
+      </div>
+      {search && <S className="ps-search" />}
+      <div className="ps-list">
+        {[1, 2, 3, 4, 5].map((i) => (
+          <div className="ps-list-row" key={i}>
+            <S className="ps-avatar" />
+            <div className="ps-grow">
+              <S className="ps-line lg" />
+              <S className="ps-line" />
+            </div>
+            <S className="ps-button small" />
+          </div>
+        ))}
+      </div>
+    </div>
+  );
 }
-function CardsSkeleton(){
-  return <div className="ps-page">
-    <div className="ps-head"><S className="ps-kicker"/><S className="ps-title"/><S className="ps-subtitle"/></div>
-    <S className="ps-search"/>
-    <div className="ps-card-grid">{[1,2,3,4,5,6].map(i=><div className="ps-card" key={i}><S className="ps-photo"/><S className="ps-line lg"/><S className="ps-line"/><S className="ps-line sm"/></div>)}</div>
-  </div>;
+function CardsSkeleton() {
+  return (
+    <div className="ps-page">
+      <div className="ps-head">
+        <S className="ps-kicker" />
+        <S className="ps-title" />
+        <S className="ps-subtitle" />
+      </div>
+      <S className="ps-search" />
+      <div className="ps-card-grid">
+        {[1, 2, 3, 4, 5, 6].map((i) => (
+          <div className="ps-card" key={i}>
+            <S className="ps-photo" />
+            <S className="ps-line lg" />
+            <S className="ps-line" />
+            <S className="ps-line sm" />
+          </div>
+        ))}
+      </div>
+    </div>
+  );
 }
 // Same two-column shape as the public trace page, so nothing moves when the data arrives.
-function TraceDetailSkeleton(){
-  return <div className="ps-trace-detail">
-    <div className="ps-detail-card">
-      <div className="ps-trace-layout">
-        <div className="ps-trace-main">
-          <S className="ps-trace-hero"/>
-          <S className="ps-title"/>
-          <S className="ps-line"/>
-          <div className="ps-chips"><S/><S/></div>
-          <S className="ps-paragraph"/>
-          <S className="ps-heading short"/>
-          <S className="ps-line lg"/>
-          <S className="ps-line"/>
-        </div>
-        <div className="ps-trace-aside">
-          <S className="ps-trace-panel map"/>
-          <S className="ps-trace-panel"/>
+function TraceDetailSkeleton() {
+  return (
+    <div className="ps-trace-detail">
+      <div className="ps-detail-card">
+        <div className="ps-trace-layout">
+          <div className="ps-trace-main">
+            <S className="ps-trace-hero" />
+            <S className="ps-title" />
+            <S className="ps-line" />
+            <div className="ps-chips">
+              <S />
+              <S />
+            </div>
+            <S className="ps-paragraph" />
+            <S className="ps-heading short" />
+            <S className="ps-line lg" />
+            <S className="ps-line" />
+          </div>
+          <div className="ps-trace-aside">
+            <S className="ps-trace-panel map" />
+            <S className="ps-trace-panel" />
+          </div>
         </div>
       </div>
     </div>
-  </div>;
+  );
 }
 
-function DetailSkeleton(){
-  return <div className="ps-page narrow">
-    <S className="ps-button small"/>
-    <div className="ps-detail-card">
-      <S className="ps-photo hero"/>
-      <S className="ps-title"/>
-      <S className="ps-line"/>
-      <div className="ps-chips"><S/><S/></div>
-      <S className="ps-map"/>
-      <S className="ps-heading"/>
-      <S className="ps-paragraph"/>
-      <S className="ps-paragraph"/>
-    </div>
-  </div>;
-}
-function FormSkeleton(){
-  return <div className="ps-page narrow">
-    <div className="ps-head"><S className="ps-kicker"/><S className="ps-title"/><S className="ps-subtitle"/></div>
-    <div className="ps-form">
-      {[1,2,3,4].map(i=><div className="ps-field" key={i}><S className="ps-label"/><S className="ps-input"/></div>)}
-      <S className="ps-textarea"/>
-      <div className="ps-actions"><S/><S/></div>
-    </div>
-  </div>;
-}
-function SettingsSkeleton(){
-  return <div className="ps-page">
-    <div className="ps-head"><S className="ps-kicker"/><S className="ps-title"/></div>
-    <div className="ps-settings">
-      <div className="ps-side">{[1,2,3,4,5].map(i=><S key={i}/>)}</div>
-      <div className="ps-settings-body"><S className="ps-title"/>{[1,2,3,4].map(i=><div className="ps-setting-row" key={i}><div className="ps-grow"><S className="ps-line lg"/><S className="ps-line"/></div><S className="ps-toggle"/></div>)}</div>
-    </div>
-  </div>;
-}
-function AnalyticsSkeleton(){
-  return <div className="ps-page">
-    <div className="ps-head"><S className="ps-kicker"/><S className="ps-title"/><S className="ps-subtitle"/></div>
-    <div className="ps-stats">{[1,2,3,4].map(i=><S className="ps-stat" key={i}/>)}</div>
-    <div className="ps-chart-grid"><S className="ps-chart"/><S className="ps-chart"/></div>
-    <S className="ps-chart wide"/>
-  </div>;
-}
-function ReportsSkeleton(){
-  return <div className="ps-page ps-report-page">
-    <div className="ps-head"><S className="ps-kicker"/><S className="ps-title"/><S className="ps-subtitle"/></div>
-    <div className="ps-chips">{[1,2,3].map(i=><S key={i}/>)}</div>
-    <div className="ps-report-tools"><S className="ps-select"/><S className="ps-button"/></div>
-    <div className="ps-report-list">
-      {[1,2].map(i=><div className="ps-report-card" key={i}>
-        <div className="ps-row"><S className="ps-badge"/><S className="ps-line xs"/></div>
-        <S className="ps-line lg"/>
-        <S className="ps-line"/>
-        <div className="ps-reason"><S className="ps-line lg"/></div>
-        <S className="ps-details"/>
-        <S className="ps-line sm"/>
-        <div className="ps-field"><S className="ps-label"/><S className="ps-textarea"/></div>
-        <div className="ps-actions"><S/><S/></div>
-      </div>)}
-    </div>
-  </div>;
-}
-function ContributionsSkeleton(){
-  return <div className="ps-page">
-    <div className="ps-headrow">
-      <div className="ps-head">
-        <S className="ps-kicker"/>
-        <S className="ps-title"/>
-        <S className="ps-subtitle"/>
-      </div>
-      <S className="ps-button small"/>
-    </div>
-    <div className="ps-chips ps-contrib-chips">{[1,2,3,4,5,6].map(i=><S key={i}/>)}</div>
-    <div className="ps-contrib-list">
-      {[1,2,3,4].map(i=><div className="ps-contrib-row" key={i}>
-        <S className="ps-category-box"/>
-        <div className="ps-grow">
-          <S className="ps-line lg"/>
-          <S className="ps-line"/>
+function DetailSkeleton() {
+  return (
+    <div className="ps-page narrow">
+      <S className="ps-button small" />
+      <div className="ps-detail-card">
+        <S className="ps-photo hero" />
+        <S className="ps-title" />
+        <S className="ps-line" />
+        <div className="ps-chips">
+          <S />
+          <S />
         </div>
-        <S className="ps-badge"/>
-      </div>)}
+        <S className="ps-map" />
+        <S className="ps-heading" />
+        <S className="ps-paragraph" />
+        <S className="ps-paragraph" />
+      </div>
     </div>
-    <div className="ps-pagination">
-      <S className="ps-button small"/>
-      <S className="ps-line xs"/>
-      <S className="ps-button small"/>
-    </div>
-  </div>;
+  );
 }
-function NotificationsSkeleton(){
-  return <div className="ps-page ps-notifications-page">
-    <div className="ps-headrow">
+function FormSkeleton() {
+  return (
+    <div className="ps-page narrow">
       <div className="ps-head">
-        <S className="ps-kicker"/>
-        <S className="ps-title"/>
-        <S className="ps-subtitle"/>
+        <S className="ps-kicker" />
+        <S className="ps-title" />
+        <S className="ps-subtitle" />
       </div>
-      <div className="ps-notification-actions">
-        <S className="ps-button small"/>
-        <S className="ps-button small wide"/>
-      </div>
-    </div>
-    <div className="ps-notification-list">
-      {[1,2,3,4,5].map(i=><div className="ps-notification-row" key={i}>
-        <S className="ps-notification-icon"/>
-        <div className="ps-grow">
-          <S className="ps-line lg"/>
-          <S className="ps-line sm"/>
+      <div className="ps-form">
+        {[1, 2, 3, 4].map((i) => (
+          <div className="ps-field" key={i}>
+            <S className="ps-label" />
+            <S className="ps-input" />
+          </div>
+        ))}
+        <S className="ps-textarea" />
+        <div className="ps-actions">
+          <S />
+          <S />
         </div>
-        <S className="ps-button small wide"/>
-      </div>)}
-    </div>
-    <div className="ps-pagination">
-      <S className="ps-button small"/>
-      <S className="ps-line xs"/>
-      <S className="ps-button small"/>
-    </div>
-  </div>;
-}
-function UserProfileSkeleton(){
-  return <div className="ps-page">
-    <div className="ps-head">
-      <S className="ps-kicker"/>
-      <S className="ps-title"/>
-    </div>
-    <div className="ps-settings">
-      <div className="ps-side">
-        {[1,2,3,4,5].map(i=><S key={i}/>)}
       </div>
-      <div className="ps-settings-body">
-        <div className="ps-profile-head">
-          <S className="ps-profile-avatar"/>
-          <div className="ps-grow">
-            <S className="ps-line lg"/>
-            <S className="ps-line sm"/>
+    </div>
+  );
+}
+function SettingsSkeleton() {
+  return (
+    <div className="ps-page">
+      <div className="ps-head">
+        <S className="ps-kicker" />
+        <S className="ps-title" />
+      </div>
+      <div className="ps-settings">
+        <div className="ps-side">
+          {[1, 2, 3, 4, 5].map((i) => (
+            <S key={i} />
+          ))}
+        </div>
+        <div className="ps-settings-body">
+          <S className="ps-title" />
+          {[1, 2, 3, 4].map((i) => (
+            <div className="ps-setting-row" key={i}>
+              <div className="ps-grow">
+                <S className="ps-line lg" />
+                <S className="ps-line" />
+              </div>
+              <S className="ps-toggle" />
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+function AnalyticsSkeleton() {
+  return (
+    <div className="ps-page">
+      <div className="ps-head">
+        <S className="ps-kicker" />
+        <S className="ps-title" />
+        <S className="ps-subtitle" />
+      </div>
+      <div className="ps-stats">
+        {[1, 2, 3, 4].map((i) => (
+          <S className="ps-stat" key={i} />
+        ))}
+      </div>
+      <div className="ps-chart-grid">
+        <S className="ps-chart" />
+        <S className="ps-chart" />
+      </div>
+      <S className="ps-chart wide" />
+    </div>
+  );
+}
+function ReportsSkeleton() {
+  return (
+    <div className="ps-page ps-report-page">
+      <div className="ps-head">
+        <S className="ps-kicker" />
+        <S className="ps-title" />
+        <S className="ps-subtitle" />
+      </div>
+      <div className="ps-chips">
+        {[1, 2, 3].map((i) => (
+          <S key={i} />
+        ))}
+      </div>
+      <div className="ps-report-tools">
+        <S className="ps-select" />
+        <S className="ps-button" />
+      </div>
+      <div className="ps-report-list">
+        {[1, 2].map((i) => (
+          <div className="ps-report-card" key={i}>
+            <div className="ps-row">
+              <S className="ps-badge" />
+              <S className="ps-line xs" />
+            </div>
+            <S className="ps-line lg" />
+            <S className="ps-line" />
+            <div className="ps-reason">
+              <S className="ps-line lg" />
+            </div>
+            <S className="ps-details" />
+            <S className="ps-line sm" />
+            <div className="ps-field">
+              <S className="ps-label" />
+              <S className="ps-textarea" />
+            </div>
+            <div className="ps-actions">
+              <S />
+              <S />
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+function ContributionsSkeleton() {
+  return (
+    <div className="ps-page">
+      <div className="ps-headrow">
+        <div className="ps-head">
+          <S className="ps-kicker" />
+          <S className="ps-title" />
+          <S className="ps-subtitle" />
+        </div>
+        <S className="ps-button small" />
+      </div>
+      <div className="ps-chips ps-contrib-chips">
+        {[1, 2, 3, 4, 5, 6].map((i) => (
+          <S key={i} />
+        ))}
+      </div>
+      <div className="ps-contrib-list">
+        {[1, 2, 3, 4].map((i) => (
+          <div className="ps-contrib-row" key={i}>
+            <S className="ps-category-box" />
+            <div className="ps-grow">
+              <S className="ps-line lg" />
+              <S className="ps-line" />
+            </div>
+            <S className="ps-badge" />
+          </div>
+        ))}
+      </div>
+      <div className="ps-pagination">
+        <S className="ps-button small" />
+        <S className="ps-line xs" />
+        <S className="ps-button small" />
+      </div>
+    </div>
+  );
+}
+function NotificationsSkeleton() {
+  return (
+    <div className="ps-page ps-notifications-page">
+      <div className="ps-headrow">
+        <div className="ps-head">
+          <S className="ps-kicker" />
+          <S className="ps-title" />
+          <S className="ps-subtitle" />
+        </div>
+        <div className="ps-notification-actions">
+          <S className="ps-button small" />
+          <S className="ps-button small wide" />
+        </div>
+      </div>
+      <div className="ps-notification-list">
+        {[1, 2, 3, 4, 5].map((i) => (
+          <div className="ps-notification-row" key={i}>
+            <S className="ps-notification-icon" />
+            <div className="ps-grow">
+              <S className="ps-line lg" />
+              <S className="ps-line sm" />
+            </div>
+            <S className="ps-button small wide" />
+          </div>
+        ))}
+      </div>
+      <div className="ps-pagination">
+        <S className="ps-button small" />
+        <S className="ps-line xs" />
+        <S className="ps-button small" />
+      </div>
+    </div>
+  );
+}
+function UserProfileSkeleton() {
+  return (
+    <div className="ps-page">
+      <div className="ps-head">
+        <S className="ps-kicker" />
+        <S className="ps-title" />
+      </div>
+      <div className="ps-settings">
+        <div className="ps-side">
+          {[1, 2, 3, 4, 5].map((i) => (
+            <S key={i} />
+          ))}
+        </div>
+        <div className="ps-settings-body">
+          <div className="ps-profile-head">
+            <S className="ps-profile-avatar" />
+            <div className="ps-grow">
+              <S className="ps-line lg" />
+              <S className="ps-line sm" />
+            </div>
+          </div>
+          <S className="ps-title" />
+          {[1, 2, 3].map((i) => (
+            <div className="ps-setting-row" key={i}>
+              <div className="ps-grow">
+                <S className="ps-line lg" />
+                <S className="ps-line" />
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+function AdminContentSkeleton() {
+  return (
+    <div className="ps-page">
+      <div className="ps-headrow">
+        <div className="ps-head">
+          <S className="ps-kicker" />
+          <S className="ps-title" />
+          <S className="ps-subtitle" />
+        </div>
+        <S className="ps-button" />
+      </div>
+      <div className="ps-content-tabs">
+        <S />
+        <S />
+        <S />
+      </div>
+      <S className="ps-button" />
+      <div className="ps-admin-content-list">
+        {[1, 2, 3, 4].map((i) => (
+          <div className="ps-admin-content-row" key={i}>
+            <S className="ps-lesson-icon" />
+            <div className="ps-grow">
+              <S className="ps-line lg" />
+              <S className="ps-line sm" />
+            </div>
+            <S className="ps-badge" />
+            <S className="ps-button small" />
+          </div>
+        ))}
+      </div>
+      <div className="ps-pagination">
+        <S className="ps-button small" />
+        <S className="ps-line xs" />
+        <S className="ps-button small" />
+      </div>
+    </div>
+  );
+}
+function AdminHistorySkeleton() {
+  return (
+    <div className="ps-page">
+      <div className="ps-history-headrow">
+        <div className="ps-head">
+          <S className="ps-kicker ps-history-kicker" />
+          <S className="ps-history-title" />
+          <S className="ps-history-subtitle" />
+        </div>
+        <div className="ps-history-actions">
+          <S className="ps-history-top-btn" />
+          <S className="ps-history-top-btn small" />
+        </div>
+      </div>
+      <div className="ps-history-chips">
+        {[52, 98, 92, 94, 66, 98, 100].map((w, i) => (
+          <S key={i} className="ps-history-chip" style={{ width: w }} />
+        ))}
+      </div>
+      <div className="ps-history-tools">
+        <S className="ps-history-hint" />
+        <S className="ps-history-refresh" />
+      </div>
+      <div className="ps-history-card">
+        {[1, 2, 3, 4, 5, 6, 7].map((i) => (
+          <div className="ps-history-row" key={i}>
+            <div className="ps-history-copy">
+              <S className="ps-history-row-title" />
+              <S className="ps-history-row-meta" />
+              <S className="ps-history-row-reason" />
+            </div>
+            <div className="ps-history-row-actions">
+              <S className="ps-history-badge" />
+              {i > 2 && <S className="ps-history-view-btn" />}
+            </div>
+          </div>
+        ))}
+      </div>
+      <div className="ps-history-pagination">
+        <S className="ps-history-page-btn" />
+        <S className="ps-history-page-label" />
+        <S className="ps-history-page-btn" />
+      </div>
+    </div>
+  );
+}
+function AdminProfileSkeleton() {
+  return (
+    <div className="ps-page">
+      <div className="ps-head">
+        <S className="ps-kicker" />
+        <S className="ps-title" />
+      </div>
+      <div className="ps-settings">
+        <div className="ps-side">
+          {[1, 2, 3, 4, 5, 6].map((i) => (
+            <S key={i} />
+          ))}
+        </div>
+        <div className="ps-settings-body">
+          <S className="ps-title" />
+          <S className="ps-subtitle" />
+          <div className="ps-admin-profile-grid">
+            <div className="ps-admin-profile-card">
+              <S className="ps-admin-avatar" />
+              <S className="ps-line lg" />
+              <S className="ps-line sm" />
+            </div>
+            <div className="ps-admin-profile-info">
+              {[1, 2, 3, 4].map((i) => (
+                <div className="ps-field" key={i}>
+                  <S className="ps-label" />
+                  <S className="ps-input" />
+                </div>
+              ))}
+            </div>
           </div>
         </div>
-        <S className="ps-title"/>
-        {[1,2,3].map(i=><div className="ps-setting-row" key={i}>
-          <div className="ps-grow">
-            <S className="ps-line lg"/>
-            <S className="ps-line"/>
-          </div>
-        </div>)}
       </div>
     </div>
-  </div>;
+  );
 }
-function AdminContentSkeleton(){
-  return <div className="ps-page">
-    <div className="ps-headrow">
-      <div className="ps-head">
-        <S className="ps-kicker"/>
-        <S className="ps-title"/>
-        <S className="ps-subtitle"/>
-      </div>
-      <S className="ps-button"/>
-    </div>
-    <div className="ps-content-tabs">
-      <S/><S/><S/>
-    </div>
-    <S className="ps-button"/>
-    <div className="ps-admin-content-list">
-      {[1,2,3,4].map(i=><div className="ps-admin-content-row" key={i}>
-        <S className="ps-lesson-icon"/>
-        <div className="ps-grow">
-          <S className="ps-line lg"/>
-          <S className="ps-line sm"/>
-        </div>
-        <S className="ps-badge"/>
-        <S className="ps-button small"/>
-      </div>)}
-    </div>
-    <div className="ps-pagination">
-      <S className="ps-button small"/>
-      <S className="ps-line xs"/>
-      <S className="ps-button small"/>
-    </div>
-  </div>;
-}
-function AdminHistorySkeleton(){
-  return <div className="ps-page">
-    <div className="ps-history-headrow">
-      <div className="ps-head">
-        <S className="ps-kicker ps-history-kicker"/>
-        <S className="ps-history-title"/>
-        <S className="ps-history-subtitle"/>
-      </div>
-      <div className="ps-history-actions">
-        <S className="ps-history-top-btn"/>
-        <S className="ps-history-top-btn small"/>
-      </div>
-    </div>
-    <div className="ps-history-chips">
-      {[52,98,92,94,66,98,100].map((w,i)=><S key={i} className="ps-history-chip" style={{width:w}}/>)}
-    </div>
-    <div className="ps-history-tools">
-      <S className="ps-history-hint"/>
-      <S className="ps-history-refresh"/>
-    </div>
-    <div className="ps-history-card">
-      {[1,2,3,4,5,6,7].map((i)=><div className="ps-history-row" key={i}>
-        <div className="ps-history-copy">
-          <S className="ps-history-row-title"/>
-          <S className="ps-history-row-meta"/>
-          <S className="ps-history-row-reason"/>
-        </div>
-        <div className="ps-history-row-actions">
-          <S className="ps-history-badge"/>
-          {i>2&&<S className="ps-history-view-btn"/>}
-        </div>
-      </div>)}
-    </div>
-    <div className="ps-history-pagination">
-      <S className="ps-history-page-btn"/>
-      <S className="ps-history-page-label"/>
-      <S className="ps-history-page-btn"/>
-    </div>
-  </div>;
-}
-function AdminProfileSkeleton(){
-  return <div className="ps-page">
-    <div className="ps-head">
-      <S className="ps-kicker"/>
-      <S className="ps-title"/>
-    </div>
-    <div className="ps-settings">
-      <div className="ps-side">
-        {[1,2,3,4,5,6].map(i=><S key={i}/>)}
-      </div>
-      <div className="ps-settings-body">
-        <S className="ps-title"/>
-        <S className="ps-subtitle"/>
-        <div className="ps-admin-profile-grid">
-          <div className="ps-admin-profile-card">
-            <S className="ps-admin-avatar"/>
-            <S className="ps-line lg"/>
-            <S className="ps-line sm"/>
-          </div>
-          <div className="ps-admin-profile-info">
-            {[1,2,3,4].map(i=><div className="ps-field" key={i}>
-              <S className="ps-label"/>
-              <S className="ps-input"/>
-            </div>)}
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>;
-}
-function getType(path=""){
-  if(["/user","/user/dashboard","/moderator/dashboard","/admin/dashboard"].includes(path))return "dashboard";
-  if(["/moderator/review","/admin/review"].includes(path))return "review";
-  if(path==="/admin/review/history")return "adminhistory";
-  if(path.includes("/review/history"))return "list";
-  if(/^\/(moderator|admin)\/review\/[^/]+$/.test(path))return "detail";
-  if(["/moderator/reports","/admin/reports"].includes(path))return "reports";
-  if(path.endsWith("/analytics"))return "analytics";
-  if(path==="/user/profile")return "userprofile";
-  if(path==="/admin/profile")return "adminprofile";
-  if(path.endsWith("/profile")||path==="/admin/settings")return "settings";
-  if(path==="/user/contributions")return "contributions";
-  if(path==="/admin/tides")return "admincontent";
-  if(path==="/user/traces"||path==="/user/tides")return "cards";
-  if(path==="/user/notifications"||path==="/moderator/notifications"||path==="/admin/notifications")return "notifications";
-  if(["/admin/users","/admin/moderators","/admin/categories"].includes(path))return "list";
-  if(["/user/traces/upload","/admin/tides/new"].includes(path)||/^\/admin\/tides\/[^/]+\/edit$/.test(path)||/^\/user\/contributions\/[^/]+\/edit$/.test(path))return "form";
-  if(/^\/user\/(traces|tides|contributions)\/[^/]+$/.test(path))return "detail";
+function getType(path = "") {
+  if (["/user", "/user/dashboard", "/moderator/dashboard", "/admin/dashboard"].includes(path)) return "dashboard";
+  if (["/moderator/review", "/admin/review"].includes(path)) return "review";
+  if (path === "/admin/review/history") return "adminhistory";
+  if (path.includes("/review/history")) return "list";
+  if (/^\/(moderator|admin)\/review\/[^/]+$/.test(path)) return "detail";
+  if (["/moderator/reports", "/admin/reports"].includes(path)) return "reports";
+  if (path.endsWith("/analytics")) return "analytics";
+  if (path === "/user/profile") return "userprofile";
+  if (path === "/admin/profile") return "adminprofile";
+  if (path.endsWith("/profile") || path === "/admin/settings") return "settings";
+  if (path === "/user/contributions") return "contributions";
+  if (path === "/admin/tides") return "admincontent";
+  if (path === "/user/traces" || path === "/user/tides") return "cards";
+  if (path === "/user/notifications" || path === "/moderator/notifications" || path === "/admin/notifications")
+    return "notifications";
+  if (["/admin/users", "/admin/moderators", "/admin/categories"].includes(path)) return "list";
+  if (
+    ["/user/traces/upload", "/admin/tides/new"].includes(path) ||
+    /^\/admin\/tides\/[^/]+\/edit$/.test(path) ||
+    /^\/user\/contributions\/[^/]+\/edit$/.test(path)
+  )
+    return "form";
+  if (/^\/user\/(traces|tides|contributions)\/[^/]+$/.test(path)) return "detail";
   return "list";
 }
-export default function SkeletonLoader({path=""}){
-  const type=getType(path);
-  return <section className="page-transition-skeleton" role="status" aria-label="Loading content" aria-busy="true" data-skeleton-type={type}>
-    <style>{`
+export default function SkeletonLoader({ path = "" }) {
+  const type = getType(path);
+  return (
+    <section
+      className="page-transition-skeleton"
+      role="status"
+      aria-label="Loading content"
+      aria-busy="true"
+      data-skeleton-type={type}
+    >
+      <style>{`
       .page-transition-skeleton{display:block;width:100%;margin:0;padding:0 0 12px;animation:sk-in .2s ease 150ms both}
       .page-transition-skeleton>.ps-page{width:100%;margin:0}
       /* The page already shows its own heading, search and filters; only the content area is a placeholder. */
@@ -435,20 +646,21 @@ export default function SkeletonLoader({path=""}){
       .ps-trace-aside{display:grid;gap:16px}.ps-trace-panel{height:110px;border-radius:12px}.ps-trace-panel.map{height:250px}
       @media(max-width:900px){.ps-trace-layout{grid-template-columns:1fr;gap:16px}}
     `}</style>
-    {type==="dashboard"&&<DashboardSkeleton/>}
-    {type==="review"&&<ReviewQueueSkeleton/>}
-    {type==="cards"&&<CardsSkeleton/>}
-    {type==="detail"&&(/^\/user\/traces\/[^/]+$/.test(path)?<TraceDetailSkeleton/>:<DetailSkeleton/>)}
-    {type==="form"&&<FormSkeleton/>}
-    {type==="settings"&&<SettingsSkeleton/>}
-    {type==="analytics"&&<AnalyticsSkeleton/>}
-    {type==="notifications"&&<NotificationsSkeleton/>}
-    {type==="contributions"&&<ContributionsSkeleton/>}
-    {type==="userprofile"&&<UserProfileSkeleton/>}
-    {type==="admincontent"&&<AdminContentSkeleton/>}
-    {type==="adminhistory"&&<AdminHistorySkeleton/>}
-    {type==="adminprofile"&&<AdminProfileSkeleton/>}
-    {type==="reports"&&<ReportsSkeleton/>}
-    {type==="list"&&<ListSkeleton/>}
-  </section>;
+      {type === "dashboard" && <DashboardSkeleton />}
+      {type === "review" && <ReviewQueueSkeleton />}
+      {type === "cards" && <CardsSkeleton />}
+      {type === "detail" && (/^\/user\/traces\/[^/]+$/.test(path) ? <TraceDetailSkeleton /> : <DetailSkeleton />)}
+      {type === "form" && <FormSkeleton />}
+      {type === "settings" && <SettingsSkeleton />}
+      {type === "analytics" && <AnalyticsSkeleton />}
+      {type === "notifications" && <NotificationsSkeleton />}
+      {type === "contributions" && <ContributionsSkeleton />}
+      {type === "userprofile" && <UserProfileSkeleton />}
+      {type === "admincontent" && <AdminContentSkeleton />}
+      {type === "adminhistory" && <AdminHistorySkeleton />}
+      {type === "adminprofile" && <AdminProfileSkeleton />}
+      {type === "reports" && <ReportsSkeleton />}
+      {type === "list" && <ListSkeleton />}
+    </section>
+  );
 }

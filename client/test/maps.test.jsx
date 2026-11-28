@@ -4,20 +4,47 @@ import { act, fireEvent, render, screen, waitFor } from "@testing-library/react"
 import TraceMap from "../src/components/TraceMap.jsx";
 import { loadMaps, lookupPinLocation, mapsConfigured, onMapAuthFailure } from "../src/api/maps.js";
 
-vi.mock("../src/api/maps.js", async (original) => ({ ...await original(), loadMaps: vi.fn(), lookupPinLocation: vi.fn(), mapsConfigured: vi.fn(() => true), onMapAuthFailure: vi.fn(() => () => {}) }));
+vi.mock("../src/api/maps.js", async (original) => ({
+  ...(await original()),
+  loadMaps: vi.fn(),
+  lookupPinLocation: vi.fn(),
+  mapsConfigured: vi.fn(() => true),
+  onMapAuthFailure: vi.fn(() => () => {}),
+}));
 let maps, markers;
 beforeEach(() => {
-  maps = []; markers = [];
+  maps = [];
+  markers = [];
   lookupPinLocation.mockReset().mockResolvedValue(null);
   class Map {
-    constructor(host, options) { this.options = options; this.handlers = {}; this.removers = []; maps.push(this); }
-    addListener(name, handler) { this.handlers[name] = handler; const remove = vi.fn(); this.removers.push(remove); return { remove }; }
+    constructor(host, options) {
+      this.options = options;
+      this.handlers = {};
+      this.removers = [];
+      maps.push(this);
+    }
+    addListener(name, handler) {
+      this.handlers[name] = handler;
+      const remove = vi.fn();
+      this.removers.push(remove);
+      return { remove };
+    }
     setOptions = vi.fn();
     panTo = vi.fn();
   }
   class AdvancedMarkerElement {
-    constructor(options) { Object.assign(this, options); this.handlers = {}; this.removers = []; markers.push(this); }
-    addListener(name, handler) { this.handlers[name] = handler; const remove = vi.fn(); this.removers.push(remove); return { remove }; }
+    constructor(options) {
+      Object.assign(this, options);
+      this.handlers = {};
+      this.removers = [];
+      markers.push(this);
+    }
+    addListener(name, handler) {
+      this.handlers[name] = handler;
+      const remove = vi.fn();
+      this.removers.push(remove);
+      return { remove };
+    }
   }
   loadMaps.mockResolvedValue({ Map, marker: { AdvancedMarkerElement } });
   mapsConfigured.mockReturnValue(true);
@@ -29,13 +56,16 @@ function Picker({ initial = { latitude: null, longitude: null }, disabled = fals
   return <TraceMap {...point} onChange={setPoint} disabled={disabled} />;
 }
 async function openMap() {
-
   await waitFor(() => expect(maps.length).toBe(1));
   act(() => maps[0].handlers.tilesloaded());
 }
 it("loads automatically with a skeleton, places, drags and clears a pin including zero coordinates", async () => {
   loadMaps.mockClear();
-  render(<StrictMode><Picker /></StrictMode>);
+  render(
+    <StrictMode>
+      <Picker />
+    </StrictMode>,
+  );
   expect(screen.getByText("Loading map…")).toBeTruthy();
   expect(screen.queryByRole("button", { name: /location on map/ })).toBeNull();
   await openMap();
@@ -44,7 +74,10 @@ it("loads automatically with a skeleton, places, drags and clears a pin includin
   act(() => maps[0].handlers.click({ latLng: { lat: () => 0, lng: () => 0 } }));
   await screen.findByText("Selected coordinates: 0.000000, 0.000000");
   expect(markers[0].map).toBe(maps[0]);
-  act(() => { markers[0].position = { lat: 10.12345678, lng: 124.87654321 }; markers[0].handlers.dragend(); });
+  act(() => {
+    markers[0].position = { lat: 10.12345678, lng: 124.87654321 };
+    markers[0].handlers.dragend();
+  });
   await screen.findByText("Selected coordinates: 10.123457, 124.876543");
   fireEvent.click(screen.getByRole("button", { name: "Clear pin" }));
   expect(markers[0].map).toBeNull();
@@ -85,7 +118,12 @@ it("keeps coordinates usable when the API fails or no key is configured", async 
 });
 it("does not create a map when loading completes after unmount", async () => {
   let finish;
-  loadMaps.mockImplementation(() => new Promise((resolve) => { finish = resolve; }));
+  loadMaps.mockImplementation(
+    () =>
+      new Promise((resolve) => {
+        finish = resolve;
+      }),
+  );
   const view = render(<Picker />);
   view.unmount();
   await act(async () => finish({ Map: vi.fn(), marker: {} }));
@@ -93,7 +131,10 @@ it("does not create a map when loading completes after unmount", async () => {
 });
 it("shows a map authentication failure after initialization without clearing the pin", async () => {
   let fail;
-  onMapAuthFailure.mockImplementation((handler) => { fail = handler; return () => {}; });
+  onMapAuthFailure.mockImplementation((handler) => {
+    fail = handler;
+    return () => {};
+  });
   render(<Picker initial={{ latitude: 10, longitude: 124 }} />);
   await openMap();
   act(() => fail());
@@ -108,20 +149,44 @@ it("saves a picked pin through the real draft form, restores it and persists cle
   const categoryId = "30000000-0000-4000-8000-000000000001";
   const traceId = "20000000-0000-4000-8000-000000000001";
   let saved;
-  sessionStorage.setItem(SESSION_KEY, JSON.stringify({ access_token: "live-access", refresh_token: "refresh", expires_at: Date.now() / 1000 + 3600 }));
+  sessionStorage.setItem(
+    SESSION_KEY,
+    JSON.stringify({ access_token: "live-access", refresh_token: "refresh", expires_at: Date.now() / 1000 + 3600 }),
+  );
   const ok = (data) => ({ ok: true, status: 200, json: async () => ({ data }) });
   const fetch = vi.fn(async (url, options) => {
-    if (url === "/api/auth/me") return ok({ id: "current-user", role: "user", status: "active", display_name: "Member" });
+    if (url === "/api/auth/me")
+      return ok({ id: "current-user", role: "user", status: "active", display_name: "Member" });
     if (url === "/api/categories") return ok([{ id: categoryId, name: "Seagrass" }]);
-    if (url === "/api/traces" && options.method === "POST" || url === `/api/traces/${traceId}` && options.method === "PUT") {
-      saved = { ...JSON.parse(options.body), id: traceId, author_id: "current-user", status: "draft", version: (saved?.version || 0) + 1, trace_media: [] };
+    if (
+      (url === "/api/traces" && options.method === "POST") ||
+      (url === `/api/traces/${traceId}` && options.method === "PUT")
+    ) {
+      saved = {
+        ...JSON.parse(options.body),
+        id: traceId,
+        author_id: "current-user",
+        status: "draft",
+        version: (saved?.version || 0) + 1,
+        trace_media: [],
+      };
       return ok(saved);
     }
     if (url === `/api/contributions/${traceId}`) return ok(saved);
     return ok([]);
   });
   vi.stubGlobal("fetch", fetch);
-  render(<StrictMode><MemoryRouter initialEntries={[{ pathname: "/user/traces/upload", state: { traceLocation: { latitude: 10.1, longitude: 124.2 } } }]}><App /></MemoryRouter></StrictMode>);
+  render(
+    <StrictMode>
+      <MemoryRouter
+        initialEntries={[
+          { pathname: "/user/traces/upload", state: { traceLocation: { latitude: 10.1, longitude: 124.2 } } },
+        ]}
+      >
+        <App />
+      </MemoryRouter>
+    </StrictMode>,
+  );
   await screen.findByRole("option", { name: "Seagrass" });
   fireEvent.change(screen.getByLabelText("Category"), { target: { value: categoryId } });
   fireEvent.change(screen.getByLabelText("Location"), { target: { value: "Lawis shoreline" } });
@@ -131,7 +196,12 @@ it("saves a picked pin through the real draft form, restores it and persists cle
   act(() => maps[0].handlers.click({ latLng: { lat: () => 10.2, lng: () => 124.3 } }));
   fireEvent.click(screen.getByRole("button", { name: "Save draft" }));
   await screen.findByRole("link", { name: "Edit draft" });
-  expect(saved).toMatchObject({ latitude: 10.2, longitude: 124.3, location_name: "Lawis shoreline", is_sensitive: true });
+  expect(saved).toMatchObject({
+    latitude: 10.2,
+    longitude: 124.3,
+    location_name: "Lawis shoreline",
+    is_sensitive: true,
+  });
   expect(screen.getByText("Saved coordinates: 10.200000, 124.300000")).toBeTruthy();
   fireEvent.click(screen.getByRole("link", { name: "Edit draft" }));
   await screen.findByRole("option", { name: "Seagrass" });
@@ -142,7 +212,6 @@ it("saves a picked pin through the real draft form, restores it and persists cle
   expect(saved).toMatchObject({ latitude: null, longitude: null });
   expect(fetch.mock.calls.filter(([, options]) => ["POST", "PUT"].includes(options.method))).toHaveLength(2);
 });
-
 
 it("shows the pin address as a guide without editing the entered location", async () => {
   const change = vi.fn();
@@ -155,7 +224,14 @@ it("shows the pin address as a guide without editing the entered location", asyn
 
 it("ignores an old lookup when the pin moves and handles lookup failures", async () => {
   let finish;
-  lookupPinLocation.mockImplementationOnce(() => new Promise((resolve) => { finish = resolve; })).mockRejectedValueOnce(new Error("Quota"));
+  lookupPinLocation
+    .mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          finish = resolve;
+        }),
+    )
+    .mockRejectedValueOnce(new Error("Quota"));
   const view = render(<TraceMap latitude={10} longitude={124} showCoordinates />);
   await waitFor(() => expect(lookupPinLocation).toHaveBeenCalledTimes(1));
   view.rerender(<TraceMap latitude={11} longitude={125} showCoordinates />);

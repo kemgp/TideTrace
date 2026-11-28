@@ -7,22 +7,49 @@ import { SESSION_KEY } from "../src/api/session.js";
 
 const traceId = "20000000-0000-4000-8000-000000000001";
 const ok = (data) => ({ ok: true, status: 200, json: async () => ({ data }) });
-const base = { id: traceId, title: "Coastal observation", description: "Observed plastic waste", status: "approved", author_id: "other",
-  author: { id: "other", display_name: "Other Member" }, category: { id: "c", name: "Pollution" }, location_name: "Esplanade",
-  published_at: "2026-10-24T00:00:00Z", latitude: null, longitude: null, trace_media: [] };
+const base = {
+  id: traceId,
+  title: "Coastal observation",
+  description: "Observed plastic waste",
+  status: "approved",
+  author_id: "other",
+  author: { id: "other", display_name: "Other Member" },
+  category: { id: "c", name: "Pollution" },
+  location_name: "Esplanade",
+  published_at: "2026-10-24T00:00:00Z",
+  latitude: null,
+  longitude: null,
+  trace_media: [],
+};
 
 function setup(trace = base) {
-  sessionStorage.setItem(SESSION_KEY, JSON.stringify({ access_token: "access", refresh_token: "refresh", expires_at: Date.now() / 1000 + 3600 }));
-  vi.stubGlobal("fetch", vi.fn(async (url) => {
-    if (url === "/api/auth/me") return ok({ id: "current-user", display_name: "Test member", status: "active", role: "user" });
-    if (url === `/api/traces/${traceId}`) return ok(trace);
-    if (url.startsWith("/api/media/")) return ok({ url: "https://example.test/photo.jpg", expires_in: 60 });
-    return ok([]);
-  }));
+  sessionStorage.setItem(
+    SESSION_KEY,
+    JSON.stringify({ access_token: "access", refresh_token: "refresh", expires_at: Date.now() / 1000 + 3600 }),
+  );
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (url) => {
+      if (url === "/api/auth/me")
+        return ok({ id: "current-user", display_name: "Test member", status: "active", role: "user" });
+      if (url === `/api/traces/${traceId}`) return ok(trace);
+      if (url.startsWith("/api/media/")) return ok({ url: "https://example.test/photo.jpg", expires_in: 60 });
+      return ok([]);
+    }),
+  );
 }
-const open = () => render(<StrictMode><MemoryRouter initialEntries={[`/user/traces/${traceId}`]}><App /></MemoryRouter></StrictMode>);
+const open = () =>
+  render(
+    <StrictMode>
+      <MemoryRouter initialEntries={[`/user/traces/${traceId}`]}>
+        <App />
+      </MemoryRouter>
+    </StrictMode>,
+  );
 
-beforeEach(() => { sessionStorage.clear(); });
+beforeEach(() => {
+  sessionStorage.clear();
+});
 
 it("groups location, facts and actions in a details panel beside the story", async () => {
   setup();
@@ -65,7 +92,10 @@ it("shows who posted and when in words, with the full date available", async () 
 });
 
 it("offers a larger view of the photo", async () => {
-  setup({ ...base, trace_media: [{ id: "m1", mime_type: "image/jpeg", object_path: "other/trace/photo.jpg", sort_order: 0 }] });
+  setup({
+    ...base,
+    trace_media: [{ id: "m1", mime_type: "image/jpeg", object_path: "other/trace/photo.jpg", sort_order: 0 }],
+  });
   open();
   fireEvent.click(await screen.findByRole("button", { name: "View photo 1 larger" }));
   const viewer = document.querySelector(".photo-viewer");
