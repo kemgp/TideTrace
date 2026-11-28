@@ -49,7 +49,7 @@ async function ready() {
 it("submits the latest version and displays Pending with editing and upload controls removed", async () => {
   let saved = complete();
   let reads = 0;
-  const calls = submissionSetup((url, options) => {
+  const calls = submissionSetup((url) => {
     if (url === detail) return response({ ...saved, version: ++reads >= 2 ? 5 : 1 });
     if (url === submit) { saved = complete({ status: "pending", version: 6 }); return response(saved); }
   });

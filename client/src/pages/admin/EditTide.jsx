@@ -165,7 +165,7 @@ function Editor({ initial }) {
   };
   // Put an image reference into the text at the cursor, on its own paragraph.
   const insertImage = (image) => {
-    const line = `![${String(image.alt).replace(/[\[\]]/g, "")}](image:${image.id})`;
+    const line = `![${String(image.alt).replace(/[[\]]/g, "")}](image:${image.id})`;
     const area = bodyRef.current;
     setFields((old) => {
       const start = Math.min(area?.selectionStart ?? old.body.length, old.body.length);

@@ -61,7 +61,7 @@ it("does not offer the page when energy is off", async () => {
 });
 
 it("dismisses a flag with a reason and shows the outcome inline", async () => {
-  const calls = setup((url, options) => {
+  const calls = setup((url) => {
     if (url === `/api/admin/energy/awards/${ledgerId}`) return response(detail());
     if (url === `/api/admin/energy/flags/${flagId}/dismiss`) return response({ ok: true });
   });

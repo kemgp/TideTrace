@@ -220,7 +220,6 @@ function RequireRole({role:required,children}){
 function AppShell(){
   const {
     role,
-    profile,
     sessionReady,
     sessionError,
     sessionNotice,

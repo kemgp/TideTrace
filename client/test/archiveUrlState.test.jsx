@@ -65,7 +65,7 @@ it("uses plain archive for a directly opened trace", async () => {
 });
 it("clears filters and replaces an out-of-range page", async () => {
   setup(`?q=reef&category=${category}&page=2`, []);
-  const clear = await screen.findByRole("button", { name: "Clear filters" }); await waitFor(() => expect(url()).not.toContain("page="));
+  await screen.findByRole("button", { name: "Clear filters" }); await waitFor(() => expect(url()).not.toContain("page="));
   fireEvent.click(screen.getByRole("button", { name: "Clear filters" })); expect(url()).toBe("/user/traces");
 });
 it("says which filters are active and clears them from the results", async () => {

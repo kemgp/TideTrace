@@ -15,7 +15,7 @@ const lesson = (extra = {}) => ({ id, title: "Reading the shoreline", slug: "rea
 function setup({ neighbors = { id, previous: { id: prevId, title: "Newer lesson" }, next: { id: nextId, title: "Older lesson" } }, completed = false, tide = lesson() } = {}) {
   let done = completed;
   sessionStorage.setItem(SESSION_KEY, JSON.stringify({ access_token: "access", refresh_token: "refresh", expires_at: Date.now() / 1000 + 3600 }));
-  vi.stubGlobal("fetch", vi.fn(async (url, options = {}) => {
+  vi.stubGlobal("fetch", vi.fn(async (url) => {
     if (url === "/api/auth/me") return ok({ id: "me", display_name: "Member", role: "user", status: "active" });
     if (url === `/api/tides/${id}/completion`) { done = true; return ok({ user_id: "me", tide_id: id, completed_at: "2026-11-03T00:00:00Z" }); }
     if (url === `/api/tides/${id}/neighbors`) return ok(neighbors);

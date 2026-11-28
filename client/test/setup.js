@@ -1,5 +1,8 @@
 import { afterEach, beforeEach, vi } from "vitest";
-import { cleanup } from "@testing-library/react";
+import { cleanup, configure } from "@testing-library/react";
+
+// findBy… and waitFor give up after 3 seconds instead of 1, so a busy machine does not fail a correct test.
+configure({ asyncUtilTimeout: 3000 });
 
 const browserURL = URL;
 const urlMethods = ["createObjectURL", "revokeObjectURL"];

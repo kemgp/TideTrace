@@ -56,7 +56,7 @@ it("explains a withheld location instead of drawing a map", async () => {
 it("shows who posted and when in words, with the full date available", async () => {
   setup();
   open();
-  const heading = await screen.findByRole("heading", { name: "Coastal observation" });
+  await screen.findByRole("heading", { name: "Coastal observation" });
   const meta = document.querySelector(".trace-detail__headline");
   expect(within(meta).getByText("Other Member")).toBeTruthy();
   const time = meta.querySelector("time");

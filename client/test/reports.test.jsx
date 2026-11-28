@@ -102,7 +102,7 @@ it("checks an uncertain report without automatically sending it again", async ()
 });
 
 it.each([false, true])("saves moderator decision remove=%s and reloads its saved reason", async (remove) => {
-  const calls = setup((url, options) => {
+  const calls = setup((url) => {
     if (url.endsWith("/resolve")) return { ok: true, status: 204 };
     if (url === `/api/moderation/reports/${id}`) return ok({ ...initial, status: remove ? "resolved" : "dismissed", resolution_reason: "Reviewed evidence" });
   }, "moderator");

@@ -150,7 +150,7 @@ it("blocks further saves after a stale save until the quiz is reloaded", async (
 
 it("shows other save errors next to the card and lets the admin try again", async () => {
   let attempts = 0;
-  setup({ quiz: serverQuiz("draft", 1), write: (url, body) => ++attempts === 1 ? fail(400, "INVALID_DATA", "Publishing needs 5 complete questions.") : ok(serverQuiz("published", 2)) });
+  setup({ quiz: serverQuiz("draft", 1), write: () => ++attempts === 1 ? fail(400, "INVALID_DATA", "Publishing needs 5 complete questions.") : ok(serverQuiz("published", 2)) });
   open();
   await screen.findByText("Draft");
   fireEvent.click(screen.getByRole("button", { name: "Publish quiz" }));

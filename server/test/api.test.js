@@ -1634,7 +1634,7 @@ test("a failed attach removes the new upload and reports the error", async () =>
 });
 
 test("admins can remove a lesson's slides and the file is deleted", async () => {
-  const { app, calls } = fixture({ role: "admin", handler: ({ url, body }) => {
+  const { app, calls } = fixture({ role: "admin", handler: ({ url }) => {
     if (url.pathname === "/storage/v1/object/tide-assets") return json([]);
     if (url.pathname === "/rest/v1/rpc/clear_tide_asset") return json({ tide: { id: tideId, slides_path: null, slides_pages: null }, previous_path: `${tideId}/slides-old.pdf` });
   } });

@@ -154,7 +154,7 @@ it("loads the published library, opens a lesson and supports direct detail URLs 
   expect(calls.mock.calls.some(([url]) => url === `/api/tides/${id}`)).toBe(true);
 });
 
-it.each(["draft", "archived"])("does not render inaccessible %s lesson content", async (status) => {
+it.each(["draft", "archived"])("does not render inaccessible %s lesson content", async () => {
   setup((url) => url === `/api/tides/${id}` ? fail(404) : undefined, "user");
   open(`/user/tides/${id}`);
   await screen.findByText("This record could not be found.");
@@ -186,7 +186,7 @@ it("does not request admin lessons for a member visiting the editor", async () =
 
 it("persists completion and shows it on the library and after reopening", async () => {
   let completion = null;
-  const calls = setup((url, options) => {
+  const calls = setup((url) => {
     if (url === `/api/tides/${id}/completion`) {
       completion = { user_id: "current-user", tide_id: id, completed_at: stamp };
       return ok(completion);

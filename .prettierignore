@@ -1,0 +1,9 @@
+# Prettier formats JavaScript, JSX, CSS and JSON only (see the "format" scripts in package.json).
+# Lock files are written by npm; generated and built files are not ours to format.
+package-lock.json
+client/package-lock.json
+dist/
+coverage/
+client/public/
+# Dead code kept outside git (see handoff cleanup list).
+.parked-dashboard-polish/

@@ -49,7 +49,7 @@ it("keeps deleted pending Traces readable with their history and no decision or 
 it("loads the live queue, reviews photos, approves and refreshes queue and history", async () => {
   let reviewed = false;
   const photo = { id: "photo-id", mime_type: "image/png", sort_order: 0 };
-  const calls = setup((url, options) => {
+  const calls = setup((url) => {
     if (url.startsWith("/api/moderation/traces?")) return response(reviewed ? [] : [trace()]);
     if (url === detail) return response(trace({ trace_media: [photo], status: reviewed ? "approved" : "pending", version: reviewed ? 4 : 3 }));
     if (url === "/api/media/photo-id/url") return response({ url: "https://project.supabase.co/photo.png" });

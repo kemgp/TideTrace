@@ -178,7 +178,7 @@ it("rejects the wrong file type and oversized files before uploading", async () 
   Object.defineProperty(big, "size", { value: 6 * 1024 * 1024 });
   fireEvent.change(screen.getByLabelText("Cover image"), { target: { files: [big] } });
   await waitFor(() => expect(screen.getByRole("alert").textContent).toContain("too large"));
-  expect(calls.mock.calls.some(([url, options]) => options?.method === "POST")).toBe(false);
+  expect(calls.mock.calls.some(([, options]) => options?.method === "POST")).toBe(false);
 });
 
 it("shows a PDF that cannot be read and does not upload it", async () => {

@@ -55,7 +55,7 @@ it("only asks about approved Trace decisions", async () => {
 
 it("needs a reason, sends the flag, then shows Flag open without offering another", async () => {
   let flagged = false;
-  const calls = setup((url, options) => {
+  const calls = setup((url) => {
     if (url === flagPath) { flagged = true; return response({ id: "flag-1", status: "open" }, 201); }
     if (url.startsWith("/api/moderation/energy/awards?")) return response({ active: true, awards: [award({ open_flag: flagged, my_flags: flagged ? [{ id: "flag-1", status: "open", reason: "Looks copied" }] : [] })] });
     return history(url);

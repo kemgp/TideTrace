@@ -11,6 +11,7 @@ import {
   useState
 } from 'react';
 import {
+  // eslint-disable-next-line no-unused-vars -- used as <motion.span>; core ESLint does not see JSX member use
   motion,
   AnimatePresence,
   MotionConfig,
