@@ -131,6 +131,8 @@ it("closes the ⋯ menu with Escape and returns focus to its button", async () =
   setup([row("d", "draft")]);
   const more = await screen.findByRole("button", { name: "More actions for Trace d" });
   fireEvent.click(more);
+  // The menu box can take focus from script (tabIndex -1) without becoming a Tab stop; its items are the buttons.
+  expect(screen.getByRole("menu").getAttribute("tabindex")).toBe("-1");
   fireEvent.keyDown(screen.getByRole("menu"), { key: "Escape" });
   expect(screen.queryByRole("menu")).toBeNull();
   expect(document.activeElement).toBe(more);

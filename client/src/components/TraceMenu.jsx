@@ -91,6 +91,7 @@ export default function TraceMenu({
           className="trace-menu__list"
           role="menu"
           aria-label="Trace actions"
+          tabIndex={-1}
           onKeyDown={onKeyDown}
         >
           <button type="button" role="menuitem" className="trace-menu__item" onClick={copyLink}>

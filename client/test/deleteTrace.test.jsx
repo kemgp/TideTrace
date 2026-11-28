@@ -248,7 +248,7 @@ it("does not ask to discard a selected photo after deletion was already confirme
   fireEvent.change(await screen.findByLabelText(/^Choose a photo/), {
     target: { files: [new File([new Uint8Array(12)], "coast.png", { type: "image/png" })] },
   });
-  await screen.findByRole("img", { name: "Selected photo preview" });
+  await screen.findByRole("img", { name: "Selected for upload" });
   const modal = await dialog();
   fireEvent.click(within(modal).getByRole("button", { name: "Delete", exact: true }));
   await screen.findByRole("heading", { name: "Your traces & their status" });

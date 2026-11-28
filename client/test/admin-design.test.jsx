@@ -180,3 +180,9 @@ it("paginates matching history and disables Next on full final and empty pages",
   await screen.findByText("No kept decisions on this page.");
   expect(screen.getByRole("button", { name: "Next page" }).disabled).toBe(true);
 });
+
+it("names the dark mode switch for screen readers", async () => {
+  setup("/admin/profile");
+  fireEvent.click(await screen.findByRole("button", { name: /App settings/ }));
+  expect(screen.getByRole("checkbox", { name: "Dark mode" })).toBeTruthy();
+});

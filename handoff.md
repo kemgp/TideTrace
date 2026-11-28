@@ -1,4 +1,4 @@
-# TideTrace — Handoff (updated 2026-11-29, speed S1 to S4 merged; C2 formatter and linter on a branch)
+# TideTrace — Handoff (updated 2026-11-29, C2 merged; accessibility lint fixes on a branch)
 
 Current state of the project, what was changed in the latest session, and what is left.
 
@@ -9,7 +9,17 @@ Current state of the project, what was changed in the latest session, and what i
 
 
 
-### 2026-11-29: C2 formatter and linter, `chore/format-and-lint`, three commits, not pushed yet
+### 2026-11-29: Accessibility lint follow-up, `fix/a11y-lint`, uncommitted
+
+- All jsx-a11y rules are errors again (the `a11yToFix` list is gone from `eslint.config.mjs`). Lint: 0 errors, 15 warnings (all `react-hooks/exhaustive-deps`).
+- Config fix: C2 had set the eleven rules to a plain `"warn"`, which dropped the plugin's own options (for example its exception for `<img onLoad onError>`). That alone caused 10 of the 35 warnings.
+- Real fixes: the admin Dark mode switch had no name (`aria-label="Dark mode"` on the checkbox; `.toggle span` styles every span, so no hidden text inside the label). `RowMenu` and `TraceMenu` menu boxes get `tabIndex={-1}`. Alt text no longer repeats "photo": Trace cards and the landing strip use the Trace title, the upload preview "Selected for upload", the profile crop "Crop preview", removed photos "Removed attachment N". The redundant `role="region"` on Needs attention is gone (a named section is a region). `LocationPicker.jsx` deleted (unused prototype: a mouse-only box that picked a random barangay).
+- Kept on purpose, each marked in place with `eslint-disable-next-line <rule> -- <reason>`: event handling on containers whose controls are real buttons or links (nav panel, public nav, toasts, profile photo menu, moderator dialog, photo viewer arrow keys); the profile crop area (arrow keys) and slides region (focusable for page keys); `autoFocus` into the report dialog and the photo viewer; `role="list"` on the draft checklist (Safari); captions on member-uploaded video; the hidden loading placeholder in the navbar.
+- Tests: alt-text queries updated in `dataSaver`, `removedPhotos`, `profile` ("Crop preview"), `uploads`, `navigationGuard`, `deleteTrace`, `selectedPhoto` and `traceFormActions` ("Selected for upload"); new checks for the Dark mode switch name (`admin-design.test.jsx`) and the menu's `tabindex` (`contributionsList.test.jsx`). All pass on the Mac: 772 client tests in 81 files (22.8 s), 206 server tests.
+- Noticed: a client test run logs "Invalid blocker state transition: unblocked -> proceeding" from React Router's error boundary (navigation guard). Tests pass; not looked into yet.
+- Still to do from the pre-demo list: a manual keyboard pass and real-device Safari.
+
+### 2026-11-29: C2 formatter and linter, `chore/format-and-lint`, merged into `staging` (PR #77)
 
 - Prettier 3.10 (`.prettierrc.json`: 120 characters, double quotes, semicolons, trailing commas) formats JS, JSX, CSS and JSON. Markdown, SQL, HTML, lock files and `client/public` are left alone (`.prettierignore`). `npm run format`, `npm run format:check`.
 - ESLint 9 (`eslint.config.mjs`): recommended rules; React hooks `rules-of-hooks` (error) and `exhaustive-deps` (warn); jsx-a11y with `aria-role` checking HTML elements only (our `<RequireRole role="user">` is a prop). ESLint 9, not 10: `eslint-plugin-jsx-a11y` 6.10 does not support 10 yet; npm marks ESLint 9 as no longer supported, so upgrade when the plugin catches up. `npm run lint`.

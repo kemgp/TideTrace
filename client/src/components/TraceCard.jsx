@@ -94,7 +94,7 @@ function TraceCardPhoto({ trace, priority = false, detailPath = "traces" }) {
       <div className={`trace-card-photo${loaded ? "" : " trace-card-photo-loading"}`}>
         <img
           src={url}
-          alt={trace?.title ? `${trace.title} photo` : "Trace photo"}
+          alt={trace?.title || "Untitled Trace"}
           referrerPolicy="no-referrer"
           decoding="async"
           // Photos at the top of the page load straight away; the rest wait until they are near the screen.

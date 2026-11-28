@@ -172,6 +172,7 @@ export function ConfirmDialog({
     }
   };
   return (
+    // eslint-disable-next-line jsx-a11y/no-static-element-interactions -- keeps focus inside the dialog and closes it on Escape; the controls are buttons
     <div className="mod-dialog-overlay" onKeyDown={keys}>
       <div className="mod-dialog" role="dialog" aria-modal="true" aria-labelledby={titleId} ref={box}>
         <h3 id={titleId}>{title}</h3>

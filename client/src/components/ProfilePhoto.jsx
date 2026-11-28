@@ -156,6 +156,7 @@ function PhotoPicker() {
     <div className="profile-photo-editor">
       {selection ? (
         <div className="profile-photo-crop-controls">
+          {/* eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- focusable crop area moved with the arrow keys (described by the zoom help) as well as by dragging */}
           <div
             className="profile-photo-crop"
             tabIndex={busy || blocked ? -1 : 0}
@@ -215,7 +216,7 @@ function PhotoPicker() {
               ref={image}
               crossOrigin="anonymous"
               src={selection.url}
-              alt="Selected photo preview"
+              alt="Crop preview"
               draggable="false"
               style={
                 crop
@@ -255,6 +256,7 @@ function PhotoPicker() {
           />
         </div>
       ) : (
+        // eslint-disable-next-line jsx-a11y/no-static-element-interactions -- closes the photo menu on Escape or when focus leaves it; the items inside are buttons
         <div
           className="profile-photo-dropdown"
           ref={photoActions}

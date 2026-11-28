@@ -16,7 +16,7 @@ function preparePhoto() {
   );
 }
 async function previewAndSave() {
-  const preview = await screen.findByAltText("Selected photo preview");
+  const preview = await screen.findByAltText("Crop preview");
   Object.defineProperties(preview, {
     naturalWidth: { value: 800, configurable: true },
     naturalHeight: { value: 600, configurable: true },
@@ -298,7 +298,7 @@ it("previews without uploading, adjusts the crop, and cancels without changing s
   open("/user/profile");
   const picker = await screen.findByLabelText("Choose profile photo");
   fireEvent.change(picker, { target: { files: [new File(["photo"], "photo.png", { type: "image/png" })] } });
-  const image = await screen.findByAltText("Selected photo preview");
+  const image = await screen.findByAltText("Crop preview");
   expect(screen.getByRole("button", { name: "Save photo" }).disabled).toBe(true);
   Object.defineProperties(image, { naturalWidth: { value: 800 }, naturalHeight: { value: 600 } });
   fireEvent.load(image);
@@ -309,7 +309,7 @@ it("previews without uploading, adjusts the crop, and cancels without changing s
   expect(calls.mock.calls.some(([url]) => url === "/api/profile/photo")).toBe(false);
   expect(screen.getByRole("button", { name: "Account menu" }).querySelector("img").src).toBe(account.avatar_url);
   fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
-  expect(screen.queryByAltText("Selected photo preview")).toBeNull();
+  expect(screen.queryByAltText("Crop preview")).toBeNull();
   expect(screen.getAllByAltText("Profile photo").every((img) => img.src === account.avatar_url)).toBe(true);
   expect(URL.revokeObjectURL).toHaveBeenCalledWith("blob:selected-photo");
 });
@@ -326,7 +326,7 @@ it("uploads the crop shown in the preview only after Save photo", async () => {
   fireEvent.change(await screen.findByLabelText("Choose profile photo"), {
     target: { files: [new File(["photo"], "photo.png", { type: "image/png" })] },
   });
-  const image = await screen.findByAltText("Selected photo preview");
+  const image = await screen.findByAltText("Crop preview");
   Object.defineProperties(image, { naturalWidth: { value: 800 }, naturalHeight: { value: 600 } });
   fireEvent.load(image);
   fireEvent.change(screen.getByRole("slider", { name: "Zoom" }), { target: { value: "2" } });
@@ -344,7 +344,7 @@ it("handles an unreadable image without uploading or replacing the saved photo",
   fireEvent.change(await screen.findByLabelText("Choose profile photo"), {
     target: { files: [new File(["broken"], "photo.png", { type: "image/png" })] },
   });
-  fireEvent.error(await screen.findByAltText("Selected photo preview"));
+  fireEvent.error(await screen.findByAltText("Crop preview"));
   await screen.findByText(/This photo could not be opened/);
   expect(screen.queryByRole("button", { name: "Save photo" })).toBeNull();
   expect(calls.mock.calls.some(([url]) => url === "/api/profile/photo")).toBe(false);
@@ -357,7 +357,7 @@ it("keeps a dragged photo within the circular preview", async () => {
   fireEvent.change(await screen.findByLabelText("Choose profile photo"), {
     target: { files: [new File(["photo"], "photo.png", { type: "image/png" })] },
   });
-  const image = await screen.findByAltText("Selected photo preview");
+  const image = await screen.findByAltText("Crop preview");
   Object.defineProperties(image, { naturalWidth: { value: 800 }, naturalHeight: { value: 600 } });
   fireEvent.load(image);
   const preview = screen.getByRole("group", { name: "Circular photo preview" });
@@ -410,7 +410,7 @@ it("reopens the saved photo for cropping and saves only when explicitly requeste
   open("/user/profile");
   fireEvent.click(await screen.findByRole("button", { name: "Edit profile photo" }));
   fireEvent.click(await screen.findByRole("button", { name: "Adjust photo" }));
-  const preview = await screen.findByAltText("Selected photo preview");
+  const preview = await screen.findByAltText("Crop preview");
   expect(preview.src).toBe(account.avatar_url);
   expect(preview.crossOrigin).toBe("anonymous");
   expect(calls.mock.calls.some(([url]) => url === "/api/profile/photo")).toBe(false);

@@ -219,6 +219,7 @@ export default function Navbar() {
             <ul className="nav-links">
               {hintedLinks().map((link) => (
                 <li key={link.to}>
+                  {/* eslint-disable-next-line jsx-a11y/anchor-is-valid -- placeholder while the session restores, hidden from assistive tech; <a> keeps the link layout */}
                   <a>
                     {link.icon && <span style={{ width: 16, height: 16, flex: "none" }} />}
                     {link.label}
@@ -357,6 +358,7 @@ export default function Navbar() {
           </button>
         </div>
 
+        {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- closes the mobile menu when a link inside is used; the links themselves work by keyboard */}
         <div
           id="main-navigation-panel"
           className="nav-panel"

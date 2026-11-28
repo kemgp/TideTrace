@@ -40,7 +40,7 @@ function RemovedPhoto({ traceId, photo, index }) {
     <li className="removed-photos__item">
       <div className="removed-photos__frame">
         {url ? (
-          <img src={url} alt={`Removed photo ${index + 1}`} referrerPolicy="no-referrer" />
+          <img src={url} alt={`Removed attachment ${index + 1}`} referrerPolicy="no-referrer" />
         ) : (
           <span className="removed-photos__empty">{!image ? "Video" : failed ? "Could not load" : "Loading…"}</span>
         )}

@@ -79,6 +79,7 @@ export function FieldHead({ htmlFor, label, kind, style }) {
 // Live list of what is still missing to submit, e.g. "Photo ✓ · Title ✓ · Description · Location". `items` are [label, done].
 export function TraceDraftChecklist({ items }) {
   return (
+    // eslint-disable-next-line jsx-a11y/no-redundant-roles -- Safari drops list semantics from lists styled without bullets; role="list" restores them
     <ul className="trace-draft-checklist" role="list" aria-label="Submission checklist">
       {items.map(([label, done]) => (
         <li key={label} className={done ? "is-done" : ""}>
