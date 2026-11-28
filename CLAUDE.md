@@ -18,6 +18,7 @@ Current status, what changed last session, and what is left: @handoff.md (read i
 - `npm run dev` frontend on 5173
 - `npm run dev:server` API on 3001
 - `npm test`, `npm run build`, `npm run verify:reads`
+- `npm run format` (Prettier) and `npm run lint` (ESLint) before committing; CI fails on unformatted code or lint errors. Lint warnings are allowed for now.
 
 `node_modules` are macOS builds. Tests and builds must be run on the user's Mac, not in a cloud session.
 

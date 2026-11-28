@@ -76,6 +76,7 @@ Before S1, record on production with the browser network panel: time to first ph
 - Then protect `main` and `staging`: require the checks.
 
 **C2. Formatter and linter.**
+- Built 29 Nov 2026 on `chore/format-and-lint` (see `handoff.md`): Prettier 3 (120 characters) and ESLint 9 with React hooks and jsx-a11y, both in CI. Eleven accessibility rules are warnings until a follow-up fixes the existing code.
 - Prettier with one config; one commit that only reformats, merged when no other branch is open (it touches every file). Add the commit to `.git-blame-ignore-revs`.
 - ESLint with the React hooks and jsx-a11y rules; fix errors, leave warnings for later. Add both to CI.
 - This removes the 300 to 850 character lines without hand editing.
