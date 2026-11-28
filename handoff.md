@@ -1,4 +1,4 @@
-# TideTrace — Handoff (updated 2026-11-29, C2 merged; accessibility lint fixes on a branch)
+# TideTrace — Handoff (updated 2026-11-29, accessibility lint merged; Dark mode switch fix on a branch)
 
 Current state of the project, what was changed in the latest session, and what is left.
 
@@ -9,7 +9,13 @@ Current state of the project, what was changed in the latest session, and what i
 
 
 
-### 2026-11-29: Accessibility lint follow-up, `fix/a11y-lint`, uncommitted
+### 2026-11-29: Dark mode switch reachable by keyboard, `fix/dark-mode-switch`, uncommitted
+
+- Found while checking PR #78 on staging: the admin Dark mode switch (`pages/admin/Profile.jsx`, the only `.toggle` in the app) had `.toggle input { display: none }` in `index.css`, so the checkbox was out of the tab order and the accessibility tree; it worked by mouse only. PR #78's `aria-label` was right but had no effect. The unit test passed because jsdom applies no CSS.
+- Fix (`client/src/index.css`): the checkbox stays in the page, invisible, covering the drawn switch (`opacity: 0`, absolutely positioned over it), so Tab reaches it, screen readers announce "Dark mode, checkbox", and a click still lands on it; `.toggle input:focus-visible + span` draws the usual focus ring. Checked on staging by adding the same CSS to the tab: found by role and name, focusable, hit area 44 by 44, look unchanged.
+- The notification switches on the same page are `<button role="switch">` and were already fine.
+
+### 2026-11-29: Accessibility lint follow-up, `fix/a11y-lint`, merged into `staging` (PR #78)
 
 - All jsx-a11y rules are errors again (the `a11yToFix` list is gone from `eslint.config.mjs`). Lint: 0 errors, 15 warnings (all `react-hooks/exhaustive-deps`).
 - Config fix: C2 had set the eleven rules to a plain `"warn"`, which dropped the plugin's own options (for example its exception for `<img onLoad onError>`). That alone caused 10 of the 35 warnings.
